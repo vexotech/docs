@@ -29,7 +29,7 @@ On the free plan, replays record for up to 5 minutes, and you can't change the l
 
 ### Replay triggers
 
-From `vexo-analytics` X.Y.Z, you can keep a session's replay only when something happens in it. Under **Replay triggers**, set any of these:
+From `vexo-analytics` 1.16.0, you can keep a session's replay only when something happens in it. Under **Replay triggers**, set any of these:
 
 - **An error or crash happens**: a handled error, an unhandled error, or a crash.
 - **One of these custom events is sent**: the exact names of custom events, for example `checkout_failed`.
@@ -44,7 +44,7 @@ With any trigger set, each device still records every session, and decides when 
 
 The session's events, screens, taps, and errors are recorded either way, so analytics don't change. With no trigger set, every recorded session keeps its replay.
 
-Triggers can only drop replays: **Enable session replays**, sampling in your code (`sessionReplaySampleRate`), and `sessionReplay: false` still decide whether a session records at all. Apps on an SDK version before X.Y.Z ignore triggers and keep every replay.
+Triggers can only drop replays: **Enable session replays**, sampling in your code (`sessionReplaySampleRate`), and `sessionReplay: false` still decide whether a session records at all. Apps on an SDK version before 1.16.0 ignore triggers and keep every replay.
 
 Limits:
 
