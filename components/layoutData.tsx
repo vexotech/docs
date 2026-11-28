@@ -70,12 +70,24 @@ export const sidebarData: SidebarData = [
                     { title: 'Session Replays & Heatmaps', name: 'session-replays-heatmaps', href: '/react-native-guide/mobile-features/session-replays-heatmaps' },
                     { title: 'Console Logs', name: 'console-logs', href: '/react-native-guide/mobile-features/console-logs' },
                     { title: 'Custom Events', name: 'custom-events', href: '/react-native-guide/mobile-features/custom-events' },
+                    { title: 'In-App Surveys', name: 'surveys', href: '/react-native-guide/mobile-features/surveys' },
                     { title: 'Ask Vexo and AI Summaries', name: 'ask-vexo', href: '/react-native-guide/mobile-features/ask-vexo' },
                     { title: 'Feature Flags', name: 'feature-flags', href: '/react-native-guide/mobile-features/feature-flags' },
                 ]
             },
             { title: 'Mobile Publishing', name: 'mobile-publishing', href: '/react-native-guide/mobile-publishing' },
             { title: 'Mobile Settings', name: 'mobile-settings', href: '/react-native-guide/mobile-settings' },
+        ]
+    },
+    {
+        name: 'migrate',
+        title: 'Migrate',
+        isCollapsible: true,
+        defaultOpen: false,
+        children: [
+            { title: 'Migrate from Smartlook', name: 'migrate-smartlook', href: '/migrate/smartlook' },
+            { title: 'Migrate from UXCam', name: 'migrate-uxcam', href: '/migrate/uxcam' },
+            { title: 'Migrate from LogRocket', name: 'migrate-logrocket', href: '/migrate/logrocket' },
         ]
     },
     {
@@ -170,7 +182,7 @@ export const sidebarData: SidebarData = [
                     { title: 'Export API', name: 'export-api', href: '/settings/app-settings/export-api' },
                     { title: 'Alerts', name: 'alerts', href: '/settings/app-settings/alerts' },
                     { title: 'Integrations', name: 'integrations', href: '/settings/app-settings/integrations' },
-                    { title: 'Team', name: 'team', href: '/settings/app-settings/team' },
+                    { title: 'Team and Roles', name: 'team', href: '/settings/app-settings/team' },
                     { title: 'Audit Log', name: 'audit-log', href: '/settings/app-settings/audit-log' },
                     { title: 'Delete Application', name: 'delete-application', href: '/settings/app-settings/delete-application' },
                 ]
