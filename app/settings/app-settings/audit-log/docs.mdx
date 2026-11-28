@@ -5,7 +5,7 @@ import { DocLayout } from '../../../../components';
 The audit log records who did what in your apps and your account, and when: changes to access and settings, sign-ins, and who viewed or exported data. You can read it in two places:
 
 - **An app's audit log** shows one app's entries. The app's owner opens it in the app's **App Settings**, under **Audit Log**. It's available on every plan.
-- **The team audit log** shows your whole account in one place: your team's sign-ins; changes to your SSO, security requirements, roles, SIEM export, and personal access tokens; and the entries of every app that you own, including apps that you deleted. Open it in **Settings** > **Team**. It comes with the Business package: upgrade to Business in **Settings** > **Billing**.
+- **The team audit log** shows your whole account in one place: your team's sign-ins; changes to your SSO, security requirements, roles, SIEM export, and personal access tokens; and the entries of every app that you own, including apps that you deleted. Open it in **Settings** > **Team**. It comes with the [Business package](/settings/business): add it in **Settings** > **Billing**.
 
 Vexo keeps every entry. You can't edit or delete entries.
 
@@ -72,7 +72,7 @@ To narrow the log, use the filters above it. The team audit log has the same fil
 
 ## Send the team audit log to your SIEM
 
-With the Enterprise package, Vexo sends your team audit log to your security information and event management (SIEM) system. Vexo sends the same entries that the team audit log shows, to one destination: an HTTPS endpoint, or an Amazon S3 bucket. To get the package, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
+With the Enterprise plan, Vexo sends your team audit log to your security information and event management (SIEM) system. Vexo sends the same entries that the team audit log shows, to one destination: an HTTPS endpoint, or an Amazon S3 bucket. To get the package, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
 
 You set up the export in **Settings** > **Team**, in the SIEM export settings. After you save it, the settings show when Vexo last delivered entries, and the status or error of the last attempt.
 
@@ -84,7 +84,7 @@ You set up the export in **Settings** > **Team**, in the SIEM export settings. A
 - **Delay:** Vexo sends an entry once it's at least 2 minutes old, so that no entry that's still being saved is skipped. Use each entry's `createdAt` as the event time in your SIEM, not the time that it arrived.
 - **Delivery:** at least once. When a batch fails, Vexo sends the same entries again the next minute, and sends nothing newer until they're delivered. Because a retry can repeat entries that your SIEM already stored, drop duplicates by `id`.
 
-If your account loses the Enterprise package, Vexo stops sending. If you get the package again, Vexo continues from the last entry that it delivered.
+If your account loses the Enterprise plan, Vexo stops sending. If you get it again, Vexo continues from the last entry that it delivered.
 
 ### Entry fields
 
@@ -233,7 +233,7 @@ To change the external ID, rotate it in the export settings. Vexo shows the new 
 
 - To change the export's settings, edit the export and save it. Vexo continues from the last entry that it delivered.
 - To switch between an HTTPS endpoint and S3, choose the other destination, and enter its settings. Vexo continues from the last entry that it delivered. Switching back to S3 keeps your external ID, so your role's trust policy keeps working.
-- To stop the export, remove it. You can remove it even if your account no longer has the Enterprise package.
+- To stop the export, remove it. You can remove it even if your account is no longer on the Enterprise plan.
 - To get a new signing secret, remove the export and set it up again. The new export starts with entries written after you set it up, so entries written while no export exists aren't sent.
 
 export default ({ children }) => <DocLayout current="audit-log" previous={{href: '/settings/app-settings/team', label: 'Team and Roles'}} next={{href: '/settings/app-settings/delete-application', label: 'Delete Application'}}>{children}</DocLayout>
