@@ -5,7 +5,7 @@ import { DocLayout } from '../../../../components';
 The audit log records who did what in your apps and your account, and when: changes to access and settings, sign-ins, and who viewed or exported data. You can read it in two places:
 
 - **An app's audit log** shows one app's entries. The app's owner opens it in the app's **App Settings**, under **Audit Log**. It's available on every plan.
-- **The team audit log** shows your whole account in one place: your team's sign-ins; changes to your SSO, security requirements, roles, SIEM export, directory sync, and personal access tokens; and the entries of every app that you own, including apps that you deleted. Open it in **Settings** > **Team**. It comes with the Business package: upgrade to Business in **Settings** > **Billing**.
+- **The team audit log** shows your whole account in one place: your team's sign-ins; changes to your SSO, security requirements, roles, SIEM export, and personal access tokens; and the entries of every app that you own, including apps that you deleted. Open it in **Settings** > **Team**. It comes with the Business package: upgrade to Business in **Settings** > **Billing**.
 
 Vexo keeps every entry. You can't edit or delete entries.
 
@@ -55,9 +55,6 @@ These entries belong to your account, not to one app, so they appear only in the
 | `PAT_CREATE`, `PAT_ROTATE`, `PAT_REVOKE` | You create, rotate, or revoke one of your [personal access tokens](/settings/api-tokens). | The token's ID | None |
 | `ROLE_CHANGE` | You create, change, or delete a [custom role](/settings/app-settings/team#custom-roles). | The role's ID | `name`, `permissions`, and `removed` |
 | `AUDIT_EXPORT_CHANGE` | You set up, change, or remove the [SIEM export](#send-the-team-audit-log-to-your-siem), or rotate its external ID. | The endpoint's host, or the S3 bucket's name | `destination`, `removed`, `hasAuthHeader`, or `externalIdRotated`. The external ID is never recorded. |
-| `SCIM_PROVISION` | [Directory sync](/settings/app-settings/directory-sync) adds a person to your team, restores them, or can't add them. The actor is `scim`. | The person's email address | `created` or `reactivated`, or `refused` with the reason |
-| `SCIM_DEPROVISION` | Directory sync removes a person whom your identity provider deactivated or deleted. The actor is `scim`. | The person's email address | The number of personal access tokens and MCP tokens revoked |
-| `SCIM_SETUP` | You create or rotate your [SCIM token](/settings/app-settings/directory-sync#create-a-scim-token), or turn off directory sync, which deletes the token. | Your email address | `change`: `token_created`, `token_rotated`, or `token_revoked` |
 
 A person's sign-ins appear in their own account's log and in the log of every account where they hold a seat. If a member leaves your team, their earlier sign-ins stay in your log. Personal access token changes appear only in the token holder's own log.
 
@@ -96,7 +93,7 @@ If your account loses the Enterprise package, Vexo stops sending. If you get the
 | `id` | string | The entry's unique ID. Use it to drop duplicates. |
 | `appId` | string or `null` | The app that the entry is about. `null` for sign-ins and team changes. |
 | `accountId` | string or `null` | The account that the entry is about, for sign-ins and team changes. `null` for an app's entries. |
-| `actor` | string | Who did it: an email address, or `guest`, `scim`, or another name for an automatic actor. |
+| `actor` | string | Who did it: an email address, or `guest`, or another name for an automatic actor. |
 | `action` | string | The action, such as `LOGIN`. See [What the log records](#what-the-log-records). |
 | `target` | string or `null` | What the action was done to. |
 | `metadata` | object | The action's details. |
@@ -239,4 +236,4 @@ To change the external ID, rotate it in the export settings. Vexo shows the new 
 - To stop the export, remove it. You can remove it even if your account no longer has the Enterprise package.
 - To get a new signing secret, remove the export and set it up again. The new export starts with entries written after you set it up, so entries written while no export exists aren't sent.
 
-export default ({ children }) => <DocLayout current="audit-log" previous={{href: '/settings/app-settings/directory-sync', label: 'Directory Sync'}} next={{href: '/settings/app-settings/delete-application', label: 'Delete Application'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="audit-log" previous={{href: '/settings/app-settings/team', label: 'Team and Roles'}} next={{href: '/settings/app-settings/delete-application', label: 'Delete Application'}}>{children}</DocLayout>

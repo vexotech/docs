@@ -181,7 +181,6 @@ export const sidebarData: SidebarData = [
                     { title: 'Alerts', name: 'alerts', href: '/settings/app-settings/alerts' },
                     { title: 'Integrations', name: 'integrations', href: '/settings/app-settings/integrations' },
                     { title: 'Team and Roles', name: 'team', href: '/settings/app-settings/team' },
-                    { title: 'Directory Sync', name: 'directory-sync', href: '/settings/app-settings/directory-sync' },
                     { title: 'Audit Log', name: 'audit-log', href: '/settings/app-settings/audit-log' },
                     { title: 'Delete Application', name: 'delete-application', href: '/settings/app-settings/delete-application' },
                 ]

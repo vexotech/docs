@@ -55,7 +55,7 @@ If your account loses the Business package, the roles that you already gave keep
 - **On all your apps**: in **Settings** > **Team**, change the member's role. Vexo gives them that role on every one of your apps that they belong to. When their roles differ between apps, the team list shows that their roles are mixed.
 - **When you invite someone to your team**: in **Settings** > **Team**, choose the role that they get on each of your apps.
 
-Members who join through [single sign-on (SSO)](/settings/team-security) or [directory sync](/settings/app-settings/directory-sync) get Analyst on every app.
+Members who join through [single sign-on (SSO)](/settings/team-security) get Analyst on every app.
 
 Each role change appears as `PERMISSION_GRANT` in the app's [audit log](/settings/app-settings/audit-log).
 
@@ -76,4 +76,4 @@ Each time someone opens the portal this way, the app's audit log records `BILLIN
 - A role without `PII` still sees what replays show. A replay shows whatever the app's screens showed, and session lists and replays show the identifier that the SDK recorded for the session. To keep personal data out of mobile replays, keep [Blur session replays](/react-native-guide/mobile-settings#blur-session-replays) on.
 - The [MCP server](/settings/mcp-server)'s read tools need only `VIEW`, so any member's MCP client can query the app's events. Its write tools need `MANAGE`.
 
-export default ({ children }) => <DocLayout current="team" previous={{href: '/settings/app-settings/integrations', label: 'Integrations'}} next={{href: '/settings/app-settings/directory-sync', label: 'Directory Sync'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="team" previous={{href: '/settings/app-settings/integrations', label: 'Integrations'}} next={{href: '/settings/app-settings/audit-log', label: 'Audit Log'}}>{children}</DocLayout>
