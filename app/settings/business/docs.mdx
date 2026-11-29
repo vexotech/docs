@@ -1,0 +1,66 @@
+import { DocLayout } from '../../../components/DocLayout';
+
+# Business package
+
+The Business package is an add-on to any paid plan. It adds single sign-on, a team audit log, custom roles, and an uptime commitment. It costs **$299 a month**, or **$249 a month billed annually** ($2,988 a year). Your usage, such as events, session replays, and extra seats, stays billed on your plan.
+
+### What's included
+
+{/* Restates BUSINESS_FEATURES in vexo-web src/_utils/plans.ts and the BUSINESS_* prices in src/_utils/pricing.ts; change them together. */}
+
+- **SAML or OIDC single sign-on**, and the option to require it for your team. See [SSO and Team Security](/settings/team-security).
+- **Team audit log** across your account. See [Audit Log](/settings/app-settings/audit-log).
+- **Custom roles**, and the **Replay viewer** and **Billing** roles. See [Team and Roles](/settings/app-settings/team).
+- **99.5% uptime SLA** with service credits. See the [Business uptime SLA](https://www.vexo.co/sla) for how Vexo measures uptime and how to claim a credit.
+
+Requiring two-factor authentication for your team is available on every plan. SIEM export of the audit log comes with [Enterprise](#enterprise).
+
+### Add the Business package
+
+The Business package needs a paid plan, because your usage is billed on it. If your account is on the free plan, [enable billing](/settings/subscription#enabling-billing) first.
+
+1. Log in to your Vexo account.
+2. Click your profile name in the top-right corner and open **Settings**.
+3. Under **Billing**, find **Business package**, and choose **Monthly** or **Annually**.
+4. Click **Add the Business package**, and complete checkout.
+
+Business turns on as soon as Stripe confirms the payment, usually within a minute. Refresh **Settings** to see it.
+
+The Business package is a separate subscription from your plan, billed in advance on its own invoice. Your usage stays on your plan's monthly invoice, so with monthly Business you get two invoices a month. Checkout asks for your billing address, and sales tax is added where Vexo collects it.
+
+### Switch between monthly and annual billing
+
+1. In **Settings**, under **Billing**, click **Manage billing** to open the Stripe billing portal.
+2. Update the **Vexo Business** subscription to the other billing period.
+
+The portal shows what you'll pay before you confirm.
+
+### Cancel the Business package
+
+1. In **Settings**, under **Billing**, click **Manage billing** to open the Stripe billing portal.
+2. Cancel the **Vexo Business** subscription.
+
+Your plan and the Business package are separate subscriptions: cancelling Business doesn't cancel your plan, and cancelling your plan doesn't cancel Business. To leave Vexo's paid plans entirely, cancel both.
+
+### What happens when Business ends
+
+{/* Restates BUSINESS_RENEWAL in vexo-web src/_utils/pricing.ts; change both together. */}
+
+- Business stays on until the end of the period you've paid for. You aren't charged again.
+- When that period ends, the Business features turn off.
+- If your team requires SSO, the requirement stops applying, so no member is locked out. Members sign in with the other methods on their accounts, such as their password.
+- Your plan, your usage billing, and your data don't change.
+
+### If a payment fails
+
+If a Business payment fails, Stripe retries it, and Business stays on while it does. To pay sooner, update your card in **Manage billing**. If every retry fails, Stripe ends the subscription and Business turns off.
+
+### Business through an agreement with Vexo
+
+If your account has the Business package through an agreement with Vexo, **Settings** says so, and there's nothing to manage in the billing portal. To change it, email hello@vexo.co.
+
+### Enterprise
+
+The Enterprise plan includes the Business package, adds SIEM export of the team audit log, and is sold through a conversation with the Vexo team. To talk about Enterprise, email hello@vexo.co.
+
+export default ({ children }) => <DocLayout current="business" previous={{href: '/settings/subscription', label: 'Subscription'}} next={{href: '/settings/usage-limits', label: 'Usage and Limits'}}>{children}</DocLayout>
