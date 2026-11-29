@@ -5,6 +5,20 @@ import Link from 'next/link'
 
 For dashboard, integration, and API changes, see the product changelog at [https://www.vexo.co/changelog](https://www.vexo.co/changelog).
 
+## 1.16.0 (2026-11-28)
+
+### Features
+
+* In-app surveys: render `<VexoSurveys />` once at the root of your app to show the surveys that you create on the **Surveys** page, or call `showSurvey(surveyId)` to show one from your code. See [In-app surveys](/react-native-guide/mobile-features/surveys)
+* Replay triggers: keep a session's replay only when an error, a custom event, or a screen that you choose happens in it. Set them on the app's **Settings** page, under **Mobile Tracking**. See [Replay triggers](/react-native-guide/mobile-settings#replay-triggers)
+* Frame health on the native UI thread: slow and frozen frame counts for the thread that lays out and draws your views, next to the JavaScript thread's counts. Each frame window sends one more `PERF` event, so frame health sends up to twice as many events as before. See [UI thread](/react-native-guide/mobile-features/dashboard/performance#ui-thread)
+* Crashlytics and Sentry crash reports carry the Vexo session: the SDK writes `vexo_device_id`, `vexo_session_id`, and `vexo_session_url` into them, as Crashlytics custom keys and Sentry tags. An imported Crashlytics crash lands in the session it ended, next to its replay, and a Sentry issue links to the session. See [Link crashes to sessions and replays](/settings/app-settings/integrations#link-crashes-to-sessions-and-replays)
+
+### Changed
+
+* Rebuild your native app after you update: run `pod install` and make a new native build, or a new development or EAS build with Expo. UI-thread frame health and the crash report keys are native code, so an over-the-air update doesn't add them
+* JavaScript frame health counts a frame as slow when it takes longer than 1.5 frame budgets at the screen's refresh rate, instead of 16 ms, so on-time 60 Hz frames no longer count as slow. The dashboard shows frames from earlier versions apart, as legacy data. See [Legacy JavaScript frame data](/react-native-guide/mobile-features/dashboard/performance#legacy-javascript-frame-data)
+
 ## 1.15.0 (2026-11-26)
 
 ### Features
