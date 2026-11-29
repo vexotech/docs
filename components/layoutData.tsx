@@ -72,6 +72,7 @@ export const sidebarData: SidebarData = [
                     { title: 'Custom Events', name: 'custom-events', href: '/react-native-guide/mobile-features/custom-events' },
                     { title: 'In-App Surveys', name: 'surveys', href: '/react-native-guide/mobile-features/surveys' },
                     { title: 'Ask Vexo and AI Summaries', name: 'ask-vexo', href: '/react-native-guide/mobile-features/ask-vexo' },
+                    { title: 'AI Issues', name: 'ai-issues', href: '/react-native-guide/mobile-features/ai-issues' },
                     { title: 'Feature Flags', name: 'feature-flags', href: '/react-native-guide/mobile-features/feature-flags' },
                 ]
             },
