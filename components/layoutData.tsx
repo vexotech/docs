@@ -58,6 +58,7 @@ export const sidebarData: SidebarData = [
                             { title: 'Retention', name: 'retention', href: '/react-native-guide/mobile-features/dashboard/retention' },
                             { title: 'Customize your Dashboard', name: 'customize-dashboard', href: '/react-native-guide/mobile-features/dashboard/customize-dashboard' },
                             { title: 'Funnels', name: 'funnels', href: '/react-native-guide/mobile-features/dashboard/funnels' },
+                            { title: 'Engagement Matrix', name: 'engagement-matrix', href: '/react-native-guide/mobile-features/dashboard/engagement-matrix' },
                             { title: 'User Flow', name: 'user-flow', href: '/react-native-guide/mobile-features/dashboard/user-flow' },
                             { title: 'Custom Metrics', name: 'custom-metrics', href: '/react-native-guide/mobile-features/dashboard/custom-metrics' },
                         ]

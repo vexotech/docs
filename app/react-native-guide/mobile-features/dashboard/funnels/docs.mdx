@@ -29,6 +29,19 @@ A funnel must have at least 2 steps and can include up to 8 steps.
 
 Once saved, Vexo will start tracking users who move through the steps so you can analyze where they drop off and where they convert.
 
+### Choose what the card shows
+
+A funnel's card on your dashboard shows its steps until you pick another view. To change it, click the pencil icon on
+the card, choose one under **Show on dashboard**, and click **Update**:
+
+- **Steps**: how many users reached each step.
+- **Time to convert**: how long the users who converted took from the first step to the last, as a histogram with the
+  median.
+- **Conversion over time**: the share of users who converted, by the day or week they entered the funnel.
+
+To see every view, break the funnel down, or list the users who dropped off, click the chart icon on the card. It opens
+on the view you picked. Shared dashboard links always show a funnel's steps.
+
 ### Actions
 
 An action is a name for a behavior made of events Vexo already captures, so you can use it as a funnel step without
@@ -60,4 +73,4 @@ Keep these limits in mind:
 - Actions work in funnels on mobile apps. Insights and cohorts don't offer them yet.
 - You can't delete an action that a funnel uses. Remove it from the funnel first.
 
-export default ({ children }) => <DocLayout current="funnels" previous={{href: '/react-native-guide/mobile-features/dashboard/customize-dashboard', label: 'Customize your Dashboard'}} next={{href: '/react-native-guide/mobile-features/dashboard/user-flow', label: 'User Flow'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="funnels" previous={{href: '/react-native-guide/mobile-features/dashboard/customize-dashboard', label: 'Customize your Dashboard'}} next={{href: '/react-native-guide/mobile-features/dashboard/engagement-matrix', label: 'Engagement Matrix'}}>{children}</DocLayout>
