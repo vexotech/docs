@@ -4,7 +4,7 @@ import { DocLayout } from '../../../../components';
 
 The filter bar at the top of each page has two tools for reusing a group of users:
 
-- A **cohort** is a group of users defined by the [custom events](/react-native-guide/mobile-features/custom-events) that they sent, or didn't send. You apply it to your dashboard's funnels and custom event widgets.
+- A **cohort** is a group of users defined by what they did or what they are: the [custom events](/react-native-guide/mobile-features/custom-events) that they sent, or didn't send; their [traits](/react-native-guide/integration#user-traits); built-in events such as sessions, crashes, errors, and screen views; device properties such as app version, country, or when Vexo first saw them; and revenue events. You apply a cohort to some of the cards on your dashboard, and you can [target surveys and feature flags](#use-a-cohort-for-surveys-and-feature-flags) at it.
 - A **saved segment** is a saved set of filters, such as a date range, country, and app version, that you apply to a page in one click.
 
 Cohorts and segments belong to the app, so everyone on the app's team sees and can use them. They work for mobile apps and websites.
@@ -16,12 +16,25 @@ Cohorts and segments belong to the app, so everyone on the app's team sees and c
 1. In the filter bar, click the cohorts button, labeled **Behavioral cohorts**, and click **New cohort**.
 2. Enter a name for the cohort.
 3. Choose how to combine the steps: **ALL of** or **ANY of** these steps, or select **in order (sequence)**.
-4. For each step, choose **did** or **did not do**, enter the custom event's name exactly, and optionally set how many times, with **≥**.
-5. Optional: to match the event's properties, click **+ prop**, and enter a property, an operator, a value, and its type: **String**, **Number**, or **Boolean**.
-6. To add another step, click **Add step**. A cohort can have up to 10 steps.
-7. Check how many users match in the current date range, and click **Save cohort**.
+4. For each step, choose its type in the first menu, and fill in its details. See [Step types](#step-types).
+5. To add another step, click **Add step**. A cohort can have up to 10 steps.
+6. Check how many users match in the current date range, and click **Save cohort**. The button stays off until every step is complete and the cohort has a name, and the line under the steps says what is missing.
 
 You can't edit a cohort. To change one, delete it and create it again.
+
+### Step types
+
+- **did** and **did not do**: a [custom event](/react-native-guide/mobile-features/custom-events). Enter the event's name exactly, up to 255 characters, and optionally set how many times, with **≥**. To match the event's properties, click **+ prop**, and enter a property, an operator, a value, and its type: **String**, **Number**, or **Boolean**.
+- **has trait** and **doesn't have trait**: a person's trait. Enter the trait's key, an operator, and a value. The operators are `is`, `is not`, `contains`, `doesn't contain`, `>`, `>=`, `<`, and `<=`, and the last four compare numbers. A key can contain letters, digits, `_`, `.`, and `-`. Vexo reads a person's traits from every device that you identified as them, and from traits that you set with the server identify API, as it does for [feature flags](/react-native-guide/mobile-features/feature-flags#trait-rules). A person without the trait never matches **has trait**, not even with `is not`.
+- **did built-in event** and **did not do built-in event**: an event that Vexo records without any code from you. Choose the event, and optionally set how many times, with **≥**:
+  - **sessions**: the device had sessions. Vexo counts them in whole UTC days, so a date range that starts or ends in the middle of a day includes that whole day.
+  - **crashes**: errors that your app didn't handle. See [Crashes and handled errors](/react-native-guide/mobile-features/error-triage#crashes-and-handled-errors). Crashes are for mobile apps only: on a website, use errors.
+  - **errors**: every error that your app or website reports, handled or not.
+  - **screen**: views of one screen. Enter the screen's name as Vexo records it. The character `*` matches any text, so `Checkout*` matches `Checkout` and `CheckoutConfirm`, and `Checkout` matches only `Checkout`.
+- **device is**: a property of the device. It takes the properties and comparisons of the [device conditions](/react-native-guide/mobile-features/surveys#device-conditions) of surveys and flags: first seen, app version, OS, OS version, model, platform, and country. Two things differ in a cohort. Relative dates count back from the end of the date range, and the country is the device's latest country in the date range. A device step has no "did not" form: use `is not`, `is none of`, or `less than` instead.
+- **had revenue event** and **had no revenue event**: a kind of revenue event: **paid** (a purchase, a renewal, or a converted trial), **purchase**, **renewal**, **trial started**, **trial converted**, or **refund**. Optionally set how many times, with **≥**. Vexo attaches revenue to a person by your app's user ID, so the step matches each of the person's devices that were active in the date range. It counts events, not amounts. See [Revenue analytics](/integrations/revenue-analytics).
+
+Only **did** steps for custom events can be in a sequence: **in order (sequence)** is off while the cohort has any other step. A cohort with a crash step works on mobile apps only: a website's dashboard doesn't offer it.
 
 ### How Vexo matches users
 
@@ -29,8 +42,13 @@ Vexo works out a cohort's users each time that you apply it, from the events in 
 
 - **did**: the user sent the event at least the number of times that you set.
 - **did not do**: the user sent other custom events in the date range, but not this one. Users who sent no custom events don't match.
+- **has trait** and **device is**: the device was active in the date range, and the person's trait or the device's property matches.
+- **did built-in event**: the device had the event at least the number of times that you set.
+- **had revenue event**: the device was active in the date range, and its person had at least that many revenue events.
+- **doesn't have trait**, **did not do built-in event**, and **had no revenue event**: the device was active in the date range, and doesn't match the step. Active means any activity at all, counted in whole UTC days. A device with no activity in the date range never matches a "did not" step.
 - **ALL of** matches users who meet every step, and **ANY of** users who meet at least one.
-- **in order (sequence)**: the user sent the steps' events in that order. In this mode, every step is **did**, and the counts don't apply.
+- **in order (sequence)**: the user sent the steps' events in that order. In this mode, every step is **did** for a custom event, and the counts don't apply.
+- **Relative dates** in a device step count back from the end of the date range, not from today. For a date range that ended 60 days ago, first seen more than 30 days ago means more than 30 days before that range's end, so a past range gives the same answer every time.
 
 Property operators compare the event's property with your value: `EQ` (equals), `NOT` (doesn't equal), `LIKE` (contains), `NOT_LIKE` (doesn't contain), and `GT`, `GTE`, `LT`, and `LTE` (greater than, greater than or equal to, less than, and less than or equal to). A step's property filters must all match. Property names can contain letters, digits, `_`, `.`, and `-`.
 
@@ -40,9 +58,20 @@ If the builder doesn't show a user count, check the event names and property nam
 
 Click the cohorts button, and click the cohort's name. The button shows the cohort's name while it's applied. To stop applying it, click **Clear cohort filter**.
 
-A cohort applies only to the [funnels](/react-native-guide/mobile-features/dashboard/funnels) and [custom event widgets](/react-native-guide/mobile-features/dashboard/customize-dashboard) on the dashboard. Other widgets and pages, such as retention, People, and Session Replays, show every user.
+A cohort filters only these cards:
 
-To delete a cohort, click the **×** next to its name. Vexo deletes it right away, for the whole team.
+- The custom event widgets and [funnels](/react-native-guide/mobile-features/dashboard/funnels) on your [custom dashboards](/react-native-guide/mobile-features/dashboard/customize-dashboard).
+- The [engagement matrix](/react-native-guide/mobile-features/dashboard/engagement-matrix).
+- The [User flow](/react-native-guide/mobile-features/dashboard/user-flow) card, on mobile apps.
+- The **Retention cohorts** table. See [Retention](/react-native-guide/mobile-features/dashboard/retention#retention-cohorts).
+
+Each of them counts only the cohort's devices. Everything else shows every user: the other cards on the dashboard, including the retention milestones and Custom Metrics, and the People and Session Replays pages.
+
+To delete a cohort, click the **×** next to its name. Vexo deletes it right away, for the whole team. Surveys and flags that target it then match nobody.
+
+### Use a cohort for surveys and feature flags
+
+A [survey](/react-native-guide/mobile-features/surveys#cohorts) or a [feature flag](/react-native-guide/mobile-features/feature-flags#cohorts) can target any saved cohort. They don't use the date range of the filter bar: a cohort's members are the devices that match it over the last 30 days, refreshed about every 10 minutes. A cohort that a survey or flag targets can have up to 500,000 members.
 
 ## Saved segments
 
