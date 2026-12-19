@@ -15,7 +15,7 @@ Flags belong to an app, so everyone on the app's team sees them. Anyone with wri
 ## Before you begin
 
 - Install `vexo-analytics` 1.15.0 or later. See [React Native Integration](/react-native-guide/integration).
-- To target users by traits, identify them with `identifyDevice`. See [Device Identity](/react-native-guide/integration#device-identity).
+- To target users by traits, or to count a person's devices as one for the first seen condition, identify them with `identifyDevice`. See [Device Identity](/react-native-guide/integration#device-identity).
 
 ## Create a flag
 
@@ -23,7 +23,7 @@ Flags belong to an app, so everyone on the app's team sees them. Anyone with wri
 2. Click **Create flag**.
 3. Enter a key, such as `new-checkout`. A key is 1 to 100 letters, numbers, hyphens, or underscores, and it's unique in the app. Your code reads the flag by this key.
 4. Set the **rollout percentage**: the share of matching users who get the flag, from 0 to 100.
-5. Optional: add **trait rules**, a **cohort**, **variants**, or a **payload**. See the sections that follow.
+5. Optional: add **device conditions**, **trait rules**, a **cohort**, **variants**, or a **payload**. See the sections that follow.
 6. Turn the flag on, and click **Save**.
 
 To turn a flag off for everyone, use its switch in the list. To delete a flag, open it and click **Delete**. Your app then reads it as off.
@@ -97,15 +97,61 @@ A flag that you leave out of `bootstrapFlags` reads as off until the first respo
 Vexo evaluates flags on its servers, so your targeting rules never ship inside your app. A flag is on for a user when all of these are true:
 
 1. The flag is on.
-2. The user matches every trait rule.
-3. The user's device is in the cohort, if you chose one.
-4. The user falls inside the rollout percentage.
+2. The user's device meets every device condition.
+3. The user matches every trait rule.
+4. The user's device is in the cohort, if you chose one.
+5. The user falls inside the rollout percentage.
 
 ### Rollout
 
 Vexo places each user at a fixed point from 0 to 100 for each flag, from a hash of the flag's key and the user. A user whom you [identified](/react-native-guide/integration#device-identity) gets the same point on every device, so they see the same value on their phone and their tablet. A device that you didn't identify is its own user.
 
 Because the point is fixed, raising the rollout from 20% to 50% keeps the first 20% and adds more users, and lowering it removes users without reshuffling the rest.
+
+### Device conditions
+
+A device condition limits a flag to the devices that meet it, such as devices on app version 2.0 or later, or devices of people first seen more than 30 days ago. A flag can have up to 10 device conditions, and the user's device must meet all of them. Vexo checks them each time that the device requests flags, so a change to the device, such as an app update, applies the next time that the app starts.
+
+To add one, click **Add condition** under **Device conditions** in the flag's editor, and choose a property, a comparison, and a value. For example, to turn a feature on only for people on app version 2.0 or later, choose **App version**, **is at least**, and `2.0`.
+
+{/* device-conditions: start */}
+A condition checks one property of a device against a value:
+
+- **First seen** (`FIRST_SEEN`): when Vexo first saw the person who uses the device.
+- **App version** (`APP_VERSION`): the version of your app on the device.
+- **OS** (`OS`): the device's operating system, such as `iOS` or `Android`.
+- **OS version** (`OS_VERSION`): the version of the operating system.
+- **Model** (`MODEL`): the device's model.
+- **Platform** (`PLATFORM`): `MOBILE` or `WEB`.
+- **Country** (`COUNTRY`): the country of the IP address that the request comes from.
+
+Each property takes only some of these operators:
+
+| Operator | Shown as | Matches when | Used with |
+| --- | --- | --- | --- |
+| `MORE_THAN_DAYS_AGO` | more than | the person was first seen more than that many days ago | `FIRST_SEEN` |
+| `LESS_THAN_DAYS_AGO` | less than | the person was first seen less than that many days ago | `FIRST_SEEN` |
+| `BEFORE` | before | the person was first seen before the date | `FIRST_SEEN` |
+| `AFTER` | on or after | the person was first seen on or after the date | `FIRST_SEEN` |
+| `EQ` | is | the version is the same | `APP_VERSION`, `OS_VERSION` |
+| `NOT` | is not | the version is different | `APP_VERSION`, `OS_VERSION` |
+| `GT` | is newer than | the version is newer | `APP_VERSION`, `OS_VERSION` |
+| `GTE` | is at least | the version is the same or newer | `APP_VERSION`, `OS_VERSION` |
+| `LT` | is older than | the version is older | `APP_VERSION`, `OS_VERSION` |
+| `LTE` | is at most | the version is the same or older | `APP_VERSION`, `OS_VERSION` |
+| `IN` | is any of | the value is one of the values that you list | `OS`, `MODEL`, `PLATFORM`, `COUNTRY` |
+| `NOT_IN` | is none of | the value is none of the values that you list | `OS`, `MODEL`, `PLATFORM`, `COUNTRY` |
+
+- **Relative dates.** `MORE_THAN_DAYS_AGO` and `LESS_THAN_DAYS_AGO` take a whole number of days from 1 to 3650. Vexo counts back that many days of 24 hours from the moment that it checks, not calendar days. A person matches exactly one of the two: first seen before that moment is *more than*, and first seen at or after it is *less than*.
+- **Dates.** `BEFORE` and `AFTER` take a date as `yyyy-MM-dd`. A day starts at 00:00 UTC. `BEFORE` matches people first seen before the date starts, and `AFTER` people first seen on or after it.
+- **Versions.** Vexo compares versions as versions, not as text: `1.10.0` is newer than `1.9.2`, and `1.10` is the same as `1.10.0`. It reads the leading numbers separated by dots, up to four, and ignores the rest: `1.2.3-beta` is the same as `1.2.3`, and `1.2.3.4.5` is the same as `1.2.3.4`. Enter a version as 1 to 4 numbers separated by dots, such as `1.10.0`, with up to 9 digits in each number.
+- **Lists.** `IN` and `NOT_IN` take 1 to 20 values of up to 255 characters each. Vexo ignores letter case, and counts `iPadOS` as `iOS`. `PLATFORM` takes `MOBILE`, `WEB`, or both.
+- **A missing or unknown value never matches.** If Vexo has no value for the property, or can't read it, the condition doesn't match, not even with `NOT` or `NOT_IN`. A device whose app version is `unknown`, `v1`, or empty (a version must start with a number) matches neither `GTE 2.0` nor `NOT 2.0`. A request from an IP address with no known country matches neither `IN` nor `NOT_IN`.
+- **Country.** Countries are the English names in the MaxMind database, such as `United States` and `Germany`. Surveys and flags read the country of the request's IP address. A [cohort](/react-native-guide/mobile-features/cohorts-segments) reads the device's latest country in its date range instead, so the two can differ for a while when someone travels.
+- **First seen is per person.** It's the earliest time that Vexo saw any device that you identified with the same user ID (see [Device Identity](/react-native-guide/integration#device-identity)). Vexo ignores letter case when it compares user IDs. A device that you didn't identify is its own person. So someone who installs your app on a new phone keeps the first seen of their old phone. A change to a person's devices can take up to an hour to show.
+- **First seen starts when Vexo first saw them.** For people who installed your app before it used Vexo, first seen is the day that Vexo first saw them, not the day that they installed it.
+- **First seen follows the devices that Vexo keeps.** Vexo deletes a device with no activity for longer than your plan's data window: 60 days on the free plan, 730 days on a paid plan, and longer with the extended-retention add-on. See [Data Retention](/settings/data-retention#how-long-vexo-keeps-data). First seen is the earliest device that Vexo still keeps, so someone who comes back after the window counts as new. On the free plan, someone who stays away for 70 days returns as first seen today.
+{/* device-conditions: end */}
 
 ### Trait rules
 
@@ -115,7 +161,7 @@ Vexo reads the user's traits each time the device requests flags, from every dev
 
 ### Cohorts
 
-A flag can target one saved [cohort](/react-native-guide/mobile-features/cohorts-segments). Vexo uses the cohort's members over the last 30 days and refreshes them about every 10 minutes, so a user who just joined a cohort can wait up to about 10 minutes to get the flag. A cohort used by a flag can have up to 500,000 members; a larger cohort matches nobody. If you delete a cohort that a flag targets, the flag matches nobody until you change it.
+A flag can target one saved [cohort](/react-native-guide/mobile-features/cohorts-segments), whatever it's built from: custom events, traits, device properties, built-in events, or revenue events. Vexo uses the cohort's members over the last 30 days and refreshes them about every 10 minutes, so a user who just joined a cohort can wait up to about 10 minutes to get the flag. A cohort used by a flag can have up to 500,000 members; a larger cohort matches nobody. If you delete a cohort that a flag targets, the flag matches nobody until you change it.
 
 ### Variants
 
@@ -141,7 +187,8 @@ See [Subscription](/settings/subscription).
 ## Limits
 
 - 100 flags per app.
-- 10 trait rules and 1 cohort per flag.
+- 10 device conditions, 10 trait rules, and 1 cohort per flag.
+- 20 values in a device condition that takes a list.
 - 2 to 20 variants per flag.
 - 10,000 bytes of payload per flag.
 - 500,000 members in a cohort that a flag targets.
