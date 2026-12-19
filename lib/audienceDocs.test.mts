@@ -112,7 +112,7 @@ test('the retention and user flow pages say what the cohorts page says', () => {
 test('the surveys page combines every part of the audience, and keeps the last members of a cohort', () => {
   const surveys = page('surveys');
   assert.match(surveys, /meet every part of the audience that you set/);
-  assert.match(surveys, /If a later refresh fails, Vexo keeps the cohort's last members/);
+  assert.match(surveys, /If a later refresh fails, Vexo keeps the cohort's last members for up to about 30 minutes/);
 });
 
 test('the user flow page describes the anchor, steps, events, and session list', () => {
