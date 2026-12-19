@@ -24,15 +24,15 @@ You can't edit a cohort. To change one, delete it and create it again.
 
 ### Step types
 
-- **did** and **did not do**: a [custom event](/react-native-guide/mobile-features/custom-events). Enter the event's name exactly, up to 255 characters, and optionally set how many times, with **≥**. To match the event's properties, click **+ prop**, and enter a property, an operator, a value, and its type: **String**, **Number**, or **Boolean**.
+- **did** and **did not do**: a [custom event](/react-native-guide/mobile-features/custom-events). Enter the event's name exactly, up to 255 characters. For **did**, optionally set how many times, with **≥**. To match the event's properties, click **+ prop**, and enter a property, an operator, a value, and its type: **String**, **Number**, or **Boolean**.
 - **has trait** and **doesn't have trait**: a person's trait. Enter the trait's key, an operator, and a value. The operators are `is`, `is not`, `contains`, `doesn't contain`, `>`, `>=`, `<`, and `<=`, and the last four compare numbers. A key can contain letters, digits, `_`, `.`, and `-`. Vexo reads a person's traits from every device that you identified as them, and from traits that you set with the server identify API, as it does for [feature flags](/react-native-guide/mobile-features/feature-flags#trait-rules). A person without the trait never matches **has trait**, not even with `is not`.
-- **did built-in event** and **did not do built-in event**: an event that Vexo records without any code from you. Choose the event, and optionally set how many times, with **≥**:
+- **did built-in event** and **did not do built-in event**: an event that Vexo records without any code from you. Choose the event. For **did built-in event**, optionally set how many times, with **≥**:
   - **sessions**: the device had sessions. Vexo counts them in whole UTC days, so a date range that starts or ends in the middle of a day includes that whole day.
   - **crashes**: errors that your app didn't handle. See [Crashes and handled errors](/react-native-guide/mobile-features/error-triage#crashes-and-handled-errors). Crashes are for mobile apps only: on a website, use errors.
   - **errors**: every error that your app or website reports, handled or not.
-  - **screen**: views of one screen. Enter the screen's name as Vexo records it. The character `*` matches any text, so `Checkout*` matches `Checkout` and `CheckoutConfirm`, and `Checkout` matches only `Checkout`.
+  - **screen**: views of one screen. Enter the screen's name as Vexo records it. The character `*` matches any text, so `Checkout*` matches `Checkout` and `CheckoutConfirm`, and `Checkout` matches only `Checkout`. Every other character, `_` and `%` included, matches only itself.
 - **device is**: a property of the device. It takes the properties and comparisons of the [device conditions](/react-native-guide/mobile-features/surveys#device-conditions) of surveys and flags: first seen, app version, OS, OS version, model, platform, and country. Two things differ in a cohort. Relative dates count back from the end of the date range, and the country is the device's latest country in the date range. A device step has no "did not" form: use `is not`, `is none of`, or `less than` instead.
-- **had revenue event** and **had no revenue event**: a kind of revenue event: **paid** (a purchase, a renewal, or a converted trial), **purchase**, **renewal**, **trial started**, **trial converted**, or **refund**. Optionally set how many times, with **≥**. Vexo attaches revenue to a person by your app's user ID, so the step matches each of the person's devices that were active in the date range. It counts events, not amounts. See [Revenue analytics](/integrations/revenue-analytics).
+- **had revenue event** and **had no revenue event**: a kind of revenue event: **paid** (a purchase, a renewal, or a converted trial), **purchase**, **renewal**, **trial started**, **trial converted**, or **refund**. For **had revenue event**, optionally set how many times, with **≥**. Vexo attaches revenue to a person by your app's user ID, so the step matches each of the person's devices that were active in the date range. It counts events, not amounts. See [Revenue analytics](/integrations/revenue-analytics).
 
 Only **did** steps for custom events can be in a sequence: **in order (sequence)** is off while the cohort has any other step. A cohort with a crash step works on mobile apps only: a website's dashboard doesn't offer it.
 
@@ -41,11 +41,11 @@ Only **did** steps for custom events can be in a sequence: **in order (sequence)
 Vexo works out a cohort's users each time that you apply it, from the events in the date range of the filter bar.
 
 - **did**: the user sent the event at least the number of times that you set.
-- **did not do**: the user sent other custom events in the date range, but not this one. Users who sent no custom events don't match.
+- **did not do**: the user sent other custom events in the date range (on a website, any event), but not this one. Users who sent none don't match.
 - **has trait** and **device is**: the device was active in the date range, and the person's trait or the device's property matches.
-- **did built-in event**: the device had the event at least the number of times that you set.
-- **had revenue event**: the device was active in the date range, and its person had at least that many revenue events.
-- **doesn't have trait**, **did not do built-in event**, and **had no revenue event**: the device was active in the date range, and doesn't match the step. Active means any activity at all, counted in whole UTC days. A device with no activity in the date range never matches a "did not" step.
+- **did built-in event**: the device had the event in the date range at least the number of times that you set.
+- **had revenue event**: the device was active in the date range, and its person had at least that many revenue events of that kind in the date range. A refund that was later reversed doesn't count.
+- **doesn't have trait**, **did not do built-in event**, and **had no revenue event**: the device was active in the date range, and doesn't match the step. Active means the device sent an event that belongs to a session, counted in whole UTC days. A device that wasn't active in the date range never matches a "did not" step.
 - **ALL of** matches users who meet every step, and **ANY of** users who meet at least one.
 - **in order (sequence)**: the user sent the steps' events in that order. In this mode, every step is **did** for a custom event, and the counts don't apply.
 - **Relative dates** in a device step count back from the end of the date range, not from today. For a date range that ended 60 days ago, first seen more than 30 days ago means more than 30 days before that range's end, so a past range gives the same answer every time.

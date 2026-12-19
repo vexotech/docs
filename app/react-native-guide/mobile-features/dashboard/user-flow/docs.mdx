@@ -2,22 +2,29 @@ import { DocLayout } from '../../../../../components';
 
 # User flow
 
-The **User Flow** card on your app's dashboard shows how users move between screens, as a Sankey chart. Each screen is a node, and each band is a move from one screen to the next.
+The **User Flow** card on your app's dashboard shows the paths that sessions take, step by step, as a Sankey chart. Each column is a step, each node is a screen (or a custom event, if you include them), and each band is a move from one step to the next.
 
 ## Read the chart
 
-- A band's thickness is the number of times that users made that move.
-- A band's percentage is its share of the moves out of its screen. Percentages appear on bands above 5%.
-- When the bands that leave a screen add up to less than 100%, the rest of the users left the app from that screen.
-- Hover over a screen or a band to see its count.
+- A band's thickness is the number of sessions that made that move. Hover over a step or a band to see its count.
+- A band's percentage is its share of the sessions on its step that went on to the next one. Percentages appear on bands above 5%.
+- When the bands that leave a step add up to less than 100%, the rest dropped off: those sessions ended there.
 
-Vexo builds the chart from screen changes and from the screen shown when the app comes back to the foreground. It counts each move: a session that goes from screen A to screen B twice counts twice. Visits to the same screen in a row count once. The chart shows the 50 most common moves, so percentages are relative to those.
+Vexo builds each session's path, in time order, from its screen changes, the screen shown when the app comes back to the foreground, and, if you include them, its custom events. Visits to the same screen in a row count once. The chart shows the 50 most common moves, split evenly between the steps, so percentages are relative to those.
 
 Screens appear with the display names that you set in **App Settings**, under **Screen names**.
 
-## Focus on a screen
+## Choose the paths
 
-To see only the screens that users came from and went to around one screen, click the screen in the chart, or select it in the dropdown above it. To see every screen again, select **All screens**.
+Use the menus above the chart:
+
+- **Session start**, the default, shows the first steps of every session. To see the paths around one screen or custom event, choose it in the same menu, and then choose **Paths starting at** to see what sessions did next, or **Paths ending at** to see how they got there. Vexo anchors each session at the first time that it reached the screen or event.
+- **3 steps**, **4 steps**, or **5 steps** sets how long the paths are.
+- **Custom events** adds custom events as steps, in a different color from screens. Choosing a custom event in the first menu includes them.
+
+## List the sessions on a step
+
+Click a step or a band to list its newest sessions. Each one has **Go to session**, and **Watch replay** when the session was recorded. Above the list of a step, click **Start paths here** or **End paths here** to anchor the chart on that step, or **Show the … that dropped off** to list the sessions that ended there, when some did.
 
 ## Zoom
 
@@ -25,7 +32,7 @@ Use the **Zoom in**, **Zoom out**, and **Reset zoom** buttons, or hold Command o
 
 ## Data and filters
 
-User Flow follows the dashboard's date range and its **Country**, **OS**, and **App version** filters. It also applies the [cohort](/react-native-guide/mobile-features/cohorts-segments) that you choose, so the chart counts only the cohort's devices. Vexo works out the cohort over the dashboard's date range. A saved segment sets the same filters, so it applies too. The trait filter doesn't apply to User Flow.
+User Flow follows the dashboard's date range and its **Country**, **OS**, and **App version** filters. It also applies the [cohort](/react-native-guide/mobile-features/cohorts-segments) that you choose, so the chart counts only the sessions of the cohort's devices. Vexo works out the cohort over the dashboard's date range. A saved segment sets the same filters, so it applies too. The trait filter doesn't apply to User Flow.
 
 User Flow needs screen events. If you turn off **Screens** in [Event Tracking](/react-native-guide/mobile-settings#event-tracking), the chart stays empty.
 

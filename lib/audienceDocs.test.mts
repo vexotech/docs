@@ -48,12 +48,15 @@ test('the reference defines first seen per person, with the pre-integration and 
   const surveys = reference('surveys');
   assert.match(surveys, /same user ID/);
   assert.match(surveys, /before it used Vexo/);
-  assert.match(surveys, /60 days on the free plan, 730 days on a paid plan/);
-  assert.match(surveys, /\]\(\/settings\/data-retention/);
+  assert.match(surveys, /counts the devices that Vexo still keeps/);
+  assert.match(surveys, /If inactive devices are deleted under your \[data retention\]\(\/settings\/data-retention\), someone who comes back after that counts as new/);
 });
 
-test('the reference says that a missing or unknown value never matches', () => {
-  assert.match(reference('surveys'), /never match/);
+test('the reference says that a missing or unknown value never matches, except a missing platform', () => {
+  const surveys = reference('surveys');
+  assert.match(surveys, /never match/);
+  assert.match(surveys, /no recorded platform counts as `MOBILE`/);
+  assert.match(surveys, /longer than 9 digits can't be read/);
 });
 
 test('the surveys page targets any cohort, and the flags page checks device conditions', () => {
@@ -62,13 +65,41 @@ test('the surveys page targets any cohort, and the flags page checks device cond
   assert.match(page('feature-flags'), /10 device conditions/);
 });
 
-test('the cohorts page lists every rule kind and every consumer', () => {
+// The "Apply a cohort" section of the cohorts page, up to the next heading.
+const applySection = (): string => {
+  const cohorts = page('cohorts-segments');
+  const start = cohorts.indexOf('### Apply a cohort');
+  assert.ok(start >= 0, 'the cohorts page has an Apply a cohort section');
+  const end = cohorts.indexOf('\n#', start + 1);
+  return cohorts.slice(start, end < 0 ? undefined : end);
+};
+
+test('the cohorts page lists every rule kind', () => {
   const cohorts = page('cohorts-segments');
   for (const kind of ['has trait', 'built-in event', 'device is', 'revenue event']) assert.ok(cohorts.includes(kind), kind);
-  for (const consumer of ['custom event widgets', 'funnels', 'engagement matrix', 'User flow', 'Retention cohorts',
-    'feature flags', 'surveys', 'People', 'Session Replays']) {
-    assert.ok(cohorts.includes(consumer), consumer);
+});
+
+test('the Apply a cohort section names every card it filters, and what shows every user', () => {
+  const apply = applySection();
+  for (const consumer of ['custom event widgets', 'funnels', 'engagement matrix', 'User flow', 'Retention cohorts']) {
+    assert.ok(apply.includes(consumer), consumer);
   }
+  const everyUser = apply.split('\n').find(line => line.includes('shows every user'));
+  assert.ok(everyUser, 'a sentence says what shows every user');
+  for (const unfiltered of ['People', 'Session Replays', 'retention milestones']) assert.ok(everyUser.includes(unfiltered), unfiltered);
+});
+
+test('the cohorts page sends surveys and flags to their own cohort sections', () => {
+  const cohorts = page('cohorts-segments');
+  assert.match(cohorts, /\/surveys#cohorts/);
+  assert.match(cohorts, /\/feature-flags#cohorts/);
+});
+
+test('the cohorts page says only * is a wildcard, and that active means a session event', () => {
+  const cohorts = page('cohorts-segments');
+  assert.match(cohorts, /`_` and `%` included, matches only itself/);
+  assert.match(cohorts, /an event that belongs to a session/);
+  assert.doesNotMatch(cohorts, /any activity at all/);
 });
 
 test('the retention and user flow pages say what the cohorts page says', () => {
@@ -76,4 +107,19 @@ test('the retention and user flow pages say what the cohorts page says', () => {
   assert.match(page('dashboard/retention'), /cohort/i);
   assert.match(page('dashboard/user-flow'), /applies the \[cohort\]/);
   assert.match(page('dashboard/user-flow'), /date range/);
+});
+
+test('the surveys page combines every part of the audience, and keeps the last members of a cohort', () => {
+  const surveys = page('surveys');
+  assert.match(surveys, /meet every part of the audience that you set/);
+  assert.match(surveys, /If a later refresh fails, Vexo keeps the cohort's last members/);
+});
+
+test('the user flow page describes the anchor, steps, events, and session list', () => {
+  const flow = page('dashboard/user-flow');
+  for (const control of ['Session start', 'Paths starting at', 'Paths ending at', '5 steps', 'Custom events',
+    'Start paths here', 'End paths here', 'dropped off']) {
+    assert.ok(flow.includes(control), control);
+  }
+  assert.doesNotMatch(flow, /All screens/);
 });
