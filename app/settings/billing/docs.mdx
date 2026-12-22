@@ -15,12 +15,15 @@ Adding billing (a card on file) unlocks these features:
 - Session replays up to **15 minutes** long, with an adjustable minimum and maximum length (the free plan records up to 5 minutes).
 - A replay limit above the **1,000** replays included each cycle.
 - **Two years** of data retention instead of 60 days, and the option to extend it further with the extended-retention add-on.
-- Custom-event widgets, and more than **3** widgets on your dashboards.
+- More than **3** widgets on your dashboards.
 - **240** AI queries a day instead of 90.
+- [In-app surveys](/react-native-guide/mobile-features/surveys) that keep running past the **1,500** answered responses free each billing period.
 
 The features cost nothing by themselves. Usage above the free allowances is billed at the rates above, and the extended-retention add-on is billed separately.
 
-An app's replay length follows the app owner's billing, and so does the AI query limit when you query that app: a team member on a free account gets them in apps whose owner has billing. Dashboard widgets follow your own account's billing.
+An app's replay length follows the app owner's billing, and so does the AI query limit when you query that app: a team member on a free account gets them in apps whose owner has billing. The dashboard widget limit follows your own account's billing.
+
+To compare the Free, Premium, and Enterprise plans feature by feature, see [Vexo pricing](https://www.vexo.co/pricing).
 
 ### How do I get my invoices?
 
@@ -54,4 +57,4 @@ This opens the Stripe billing portal, where you can update your card, view past 
 
 If you cancel, your plan stays active until the end of the billing period, and events your apps send until then are billed on your final invoice. To stop event charges sooner, use **Stop collecting data now** next to **Manage billing**. If you raised your replay limit, lower it to 1,000 in **Settings → Session Replays** to stop replay charges. See [Cancelling](/settings/subscription#cancelling).
 
-export default ({ children }) => <DocLayout current="billing" previous={{href: '/settings/account-settings', label: 'Account Settings'}} next={{href: '/settings/subscription', label: 'Subscription'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="billing" previous={{href: '/settings/mcp-server', label: 'MCP Server'}} next={{href: '/settings/subscription', label: 'Subscription'}}>{children}</DocLayout>

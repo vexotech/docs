@@ -1,0 +1,52 @@
+import { DocLayout, DocImage, Warning } from '../../../../../components';
+import Link from 'next/link'
+
+# Engagement matrix
+
+An engagement matrix shows how many of your users use each feature and how often. It plots your top custom events
+by breadth, the share of active users who sent the event, against frequency, the average number of days per week
+those users sent it.
+
+<DocImage src="/docs/engagement-matrix.png" alt="An engagement matrix of nine custom events, split into four quadrants, with the events listed by quadrant below the chart" width="516" height="482" size="medium" />
+
+### How to read it
+
+Dashed lines at the median breadth and the median frequency split the chart into four quadrants:
+
+- **Core features** (top right): many users send the event, often.
+- **Power features** (top left): few users send the event, but often. These are often features that a small group
+  relies on.
+- **Occasional features** (bottom right): many users send the event, but rarely, such as finishing onboarding.
+- **Improve or remove** (bottom left): few users send the event, and rarely.
+
+An event exactly on a median line counts as high. Hover over a point to see its numbers. The list under the chart
+gives every event by quadrant, with its breadth and days per week.
+
+### What it counts
+
+- **Events**: your 30 custom events with the most users in the date range. Screen views aren't included. Events that
+  you hide in the event catalog (**Custom Events**, then **Event catalog**) are left out.
+- **Active users**: users who sent any event in the date range.
+- **Breadth**: the users who sent the event, divided by the active users.
+- **Frequency**: for each user who sent the event, the number of days on which they sent it, averaged over those
+  users and divided by the number of weeks in the date range. A date range shorter than a week counts as one week,
+  so frequency is between 0 and 7 days per week. Days are counted in UTC.
+
+The dashboard's filters, such as the date range, OS, app version, country, cohort, and traits, apply to the events
+and the active users alike.
+
+### Add an engagement matrix
+
+<Warning message={(<div>An engagement matrix counts as one of your custom widgets. The free plan includes up to <b>3 custom widgets</b> across your apps. Paid plans include unlimited widgets.</div>)} />
+
+1. Open a custom dashboard. See [Customize your dashboard](/react-native-guide/mobile-features/dashboard/customize-dashboard).
+2. Click **Add engagement matrix**.
+3. Keep the name **Engagement matrix**, or enter another, and click **Save**.
+
+To rename the matrix, click the pencil icon on its card. The matrix needs at least two custom events in the date
+range; to send custom events, see <Link href="/react-native-guide/mobile-features/custom-events">Custom events</Link>.
+
+An engagement matrix works the same way on a web dashboard, from your website's custom events. Shared dashboard links
+show the matrix, with any record ID in an event name, such as `order/48213/viewed`, shown as `:id`.
+
+export default ({ children }) => <DocLayout current="engagement-matrix" previous={{href: '/react-native-guide/mobile-features/dashboard/funnels', label: 'Funnels'}} next={{href: '/react-native-guide/mobile-features/dashboard/user-flow', label: 'User Flow'}}>{children}</DocLayout>

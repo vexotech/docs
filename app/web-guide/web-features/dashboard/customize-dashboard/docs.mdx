@@ -2,7 +2,9 @@ import { DocLayout, Warning } from '../../../../../components';
 
 # Customize your dashboard
 
-<Warning message={(<div>The free plan includes up to <b>3 custom widgets</b>. This limit is tied to your monthly event volume — accounts under 250K events/month get the free limit of 3 — not to a specific plan name.</div>)} />
+<Warning message={(<div>The free plan includes up to <b>3 custom widgets</b> across your apps. Paid plans include unlimited widgets.</div>)} />
+
+To compare plans, see [Vexo pricing](https://www.vexo.co/pricing).
 
 ### How it works
 
@@ -23,5 +25,15 @@ To start tracking a custom event on your dashboard:
 Once created, your widget will automatically populate with data, showing the daily usage of that event for any selected period — including historical data that occurred before the widget was added.
 
 You can find full integration steps in the Custom Events guide.
+
+### Open a dashboard from the sidebar
+
+Each custom dashboard has its own page, with only that dashboard's widgets. To open one, click its name under
+**Dashboards** in the sidebar, once your website's domain is set up. Your date range and other filters stay the same.
+To switch to another dashboard, or to add, rename, share, or delete one, use the picker and the buttons at the top of
+the page.
+
+A web dashboard can also hold an [engagement matrix](/react-native-guide/mobile-features/dashboard/engagement-matrix)
+of your website's custom events. It works the same way as on mobile.
 
 export default ({ children }) => <DocLayout current="web-customize-dashboard" previous={{href: '/web-guide/web-features/dashboard/network-stats', label: 'Network Stats'}} next={{href: '/web-guide/web-features/dashboard/funnels', label: 'Funnels'}}>{children}</DocLayout>
