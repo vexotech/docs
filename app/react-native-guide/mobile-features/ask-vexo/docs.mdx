@@ -36,12 +36,12 @@ Ask Vexo takes the time period from your question, up to the last 365 days. If t
 
 An **AI Summary** describes a session in 2 to 4 sentences, and lists its highlights, such as the screens visited, errors, failed or slow network requests, signs of frustration like repeated taps, and where the user left.
 
-You see the summary when you open a session:
+To see or generate a summary, open a session:
 
 - In **People**, open a person, and click one of their sessions.
 - In **Session Replays**, open a replay. The summary appears above the **Timeline**.
 
-Click **Generate summary** to write one. Opening a session only shows a summary that someone generated earlier, which Vexo keeps for 7 days; to write a new one, click **Regenerate**. Each user can generate 20 summaries a day; past that, each summary uses 3 [AI credits](/settings/billing#what-are-ai-credits) from the app owner's account.
+Click **Generate summary** to write one. Opening a session only shows a summary that someone generated earlier. Vexo keeps it for 7 days. To write a new one, click **Regenerate**. Each user can generate 20 summaries a day. Past that, each summary uses [AI credits](/settings/billing#what-are-ai-credits) from the app owner's account.
 
 To write the summary, Vexo sends OpenAI the session's events, up to 2,000 of them: the device model, OS, app version, and city and country; the screens visited, and bursts of 3 or more taps within 2 seconds; error messages; custom event names and properties; failed requests and requests that took 3 seconds or more, with their URLs; and when the app moved to the background or foreground. Vexo cuts each error message and custom event property to 200 characters.
 
