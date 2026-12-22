@@ -42,7 +42,7 @@ You need the app's `MANAGE` permission. For more information, see [Team and role
 
 1. Link your app's repository with the VexoAI GitHub App. See [Integrations](/settings/app-settings/integrations#github).
 2. In **AI issues**, click **Send to GitHub** on an issue.
-3. Click **View GitHub issue** to open it.
+3. To open the GitHub issue, click **View GitHub issue**.
 4. Review the GitHub issue, because the write-up comes from error messages and screen names that your app's users can influence. Then assign it to your coding agent, such as GitHub Copilot or Claude Code, or mention the agent on the issue, as the agent's documentation describes.
 
 Vexo creates at most one GitHub issue for each AI issue. In a public repository, anyone can read it. If sending fails, check that the repository has issues turned on. Then, in the GitHub settings of the account or organization where the VexoAI app is installed, accept the app's request for the **Issues** permission, and try again.
@@ -57,6 +57,6 @@ Vexo creates at most one GitHub issue for each AI issue. In a public repository,
   - The average ANR stall time.
   - The counts.
 - Vexo doesn't add user, device, or session IDs, or full stack traces. Vexo can still send other personal data that's in error messages or screen names.
-- Each app's weekly report uses 10 AI credits. A week with no errors, ANRs, or rage taps uses none. Sending an issue to GitHub doesn't use credits.
+- Each app's weekly report uses 10 AI credits, starting with the month's 500 free credits. A week with no errors, ANRs, or rage taps uses none. Sending an issue to GitHub doesn't use credits.
 
 export default ({ children }) => <DocLayout current="ai-issues" previous={{href: '/react-native-guide/mobile-features/ask-vexo', label: 'Ask Vexo and AI Summaries'}} next={{href: '/react-native-guide/mobile-features/feature-flags', label: 'Feature Flags'}}>{children}</DocLayout>
