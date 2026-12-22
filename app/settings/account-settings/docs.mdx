@@ -3,15 +3,59 @@ import Image from 'next/image';
 
 # Account information
 
-Account information describes the high overview information of your profile. This is where your personal information is, and modifiable info as well, such as your e-mail, your profile and other data.
+Account information shows your personal information, such as your name and email address.
 
-This is where you can change your name or the e-mail that you've provided.
+This is where you can change your name or the email address that you provided.
 
 <DocImage src="/docs/account-general-info.png" width="1049" height="620" size="large" />
 
 # Security
 
 To protect your account with a code from an authenticator app, see [Two-factor authentication](/settings/two-factor-authentication).
+
+# Sign-in methods
+
+You can sign in to Vexo with your email address and password, GitHub, Google, or Microsoft, on every plan. If your team uses single sign-on (SSO), see [SSO and team security](/settings/team-security#sign-in-with-sso). When a team [requires SSO](/settings/team-security#require-sso), its members can sign in only with SSO.
+
+## Sign up or sign in with Google or Microsoft
+
+On the sign-in or sign-up page, click **Continue with Google** or **Continue with Microsoft**.
+
+Vexo creates a new account this way only if the provider meets this condition:
+
+- **Google**: Google verified your email address.
+- **Microsoft**: Your email address is in a domain that your organization verified with Microsoft, or it belongs to a personal Microsoft account.
+
+Otherwise, Vexo doesn't create the account. Sign up with your email address and password instead, and then [connect the provider](#connect-or-disconnect-google-or-microsoft).
+
+If a Vexo account already uses that email address and you haven't connected this Google or Microsoft account to it, Vexo doesn't sign you in and doesn't connect the provider automatically. Sign in the way you usually do, and then [connect the provider](#connect-or-disconnect-google-or-microsoft).
+
+Vexo recognizes you by your Google or Microsoft account, not by its email address. If your account uses two-factor authentication, Vexo asks for your code after Google or Microsoft signs you in.
+
+## Connect or disconnect Google or Microsoft
+
+To connect a provider:
+
+1. Click **My Account** at the bottom of the sidebar, and go to **Security**.
+2. In **Sign-in methods**, click **Connect Google** or **Connect Microsoft**.
+3. Sign in to the provider.
+
+An account that you created with Google or Microsoft has no password. If the provider is your only sign-in method, set a password before you disconnect it:
+
+1. Click **My Account** at the bottom of the sidebar, and note the email address under **General Information**.
+2. Sign out.
+3. On the sign-in page, click **Forgot password?**
+4. In **Email address**, enter that email address, and then click **Recover Password**.
+5. Follow the link in the email that Vexo sends you, and set a password.
+6. Sign in again.
+
+To disconnect a provider:
+
+1. Click **My Account** at the bottom of the sidebar, and go to **Security**.
+2. In **Sign-in methods**, click **Disconnect Google** or **Disconnect Microsoft**.
+3. To confirm, click **Disconnect**.
+
+You can connect one Google account and one Microsoft account. To use a different Google or Microsoft account, disconnect the current one, and then connect the other.
 
 # API tokens
 
