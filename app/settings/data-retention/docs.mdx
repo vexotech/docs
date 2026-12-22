@@ -17,7 +17,7 @@ Vexo deletes data that's older than your plan's retention period:
 To get extended retention, [contact us](/contact-vexo).
 
 - **Events, sessions, replays, and screenshots** covers the data that your apps and websites send and the data that Vexo creates from it: events, sessions, session replays and their files, heatmap screenshots, AI summaries of sessions, location history, in-app survey responses, AI issue reports, and scheduled export files. Vexo measures age from when the data was captured or created.
-- **Daily statistics** are the per-day totals behind your dashboard's charts, such as active users, sessions, and errors per day. Some of them count a person by their Vexo device ID only, without their user ID or traits. Revenue events follow the same period. Download counts keep one first-seen row per device, without a user ID, for as long as the app exists.
+- **Daily statistics** are the per-day totals behind your dashboard's charts, such as active users, sessions, and errors per day. Some of them count a person by their Vexo device ID only, without their user ID or traits. Revenue events follow the same period. Download counts keep one first-seen row per device, without a user ID, until Vexo deletes the app's data; see [Delete an app](#delete-an-app).
 - Every night, starting at 4:00 AM UTC, Vexo deletes the data that has passed its period. Deleted data no longer appears in your dashboard or the API.
 - When a person has had no activity for longer than the **Events, sessions, replays, and screenshots** period, Vexo deletes their devices too, with their location history. If they use your app again, Vexo counts them as a new person. A copy of their traits stays in the analytics database until Vexo deletes the app's data; see [Delete an app](#delete-an-app).
 - When a screen's heatmap screenshot passes the period, the next visit to that screen captures a new one.
@@ -100,7 +100,7 @@ Replace `Jane@Example.com` with the user ID, without leading or trailing spaces.
 An erasure doesn't remove the following:
 
 - Daily totals that don't identify the person, such as the number of active users per day.
-- Scheduled export files created before the erasure. They're deleted when they pass your retention period.
+- Scheduled export files created before the erasure. They're deleted when they pass the **Events, sessions, replays, and screenshots** period.
 - Backups, until they expire. See [Backups](#backups).
 - For a person whose devices Vexo already deleted for inactivity: the copy of their traits and their download records, which stay until Vexo deletes the app's data, and the daily statistics that count those devices, which stay until they pass the **Daily statistics** period. To have them erased, [contact us](/contact-vexo).
 
