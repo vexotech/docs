@@ -1,7 +1,8 @@
 name: Test
 
 # Vercel builds every PR but runs neither the unit tests nor ESLint, so this job does. The job name is the check name
-# to mark as required. The push to main also saves the yarn cache that every PR's first run restores.
+# to mark as required. The push to main also saves the yarn cache that a PR's first run restores when it leaves
+# yarn.lock unchanged.
 on:
   pull_request:
   push:
@@ -12,7 +13,8 @@ permissions:
 
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push to a PR cancels its older run; every commit on main keeps its own result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
