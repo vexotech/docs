@@ -6,7 +6,7 @@ import { DocLayout } from '../../../../components';
 
 ## Turn on the weekly report
 
-The account owner turns on the report for all of the account's mobile apps.
+The account owner turns on the report for all of the account's mobile apps. Before you begin, set up [billing](/settings/billing) on usage-based pricing.
 
 1. Open your account **Settings**.
 2. Under **AI issue discovery**, turn on **Weekly AI issue report**.
@@ -36,7 +36,7 @@ The inbox shows the latest weekly report. An issue that happens again in a later
 
 ## Send an issue to a coding agent
 
-**Send to GitHub** opens a GitHub issue with the write-up, the numbers, and links to the example replays, in the repository linked to your app. To draft a fix, assign the issue to your coding agent, such as GitHub Copilot or Claude Code, or mention the agent on the issue, as the agent's documentation describes.
+**Send to GitHub** creates a GitHub issue with the write-up, the numbers, and links to the example replays, in the repository linked to your app. The write-up comes from your app's error messages and screen names, which your app's users can influence, so review the GitHub issue before you assign it to a coding agent. To draft a fix, assign the issue to your coding agent, such as GitHub Copilot or Claude Code, or mention the agent on the issue, as the agent's documentation describes.
 
 You need the app's `MANAGE` permission. For more information, see [Team and roles](/settings/app-settings/team).
 
@@ -44,20 +44,18 @@ You need the app's `MANAGE` permission. For more information, see [Team and role
 2. In **AI issues**, click **Send to GitHub** on an issue.
 3. Click **View GitHub issue** to open it.
 
-Each issue opens one GitHub issue. In a public repository, anyone can read it. If sending fails, check that the repository has issues turned on. Then, in the GitHub settings of the account or organization where the VexoAI app is installed, accept the app's request for the **Issues** permission, and try again.
-
-The write-up comes from your app's error messages and screen names, which your app's users can influence, so review the GitHub issue before you assign it to a coding agent.
+Vexo creates at most one GitHub issue for each AI issue. In a public repository, anyone can read it. If sending fails, check that the repository has issues turned on. Then, in the GitHub settings of the account or organization where the VexoAI app is installed, accept the app's request for the **Issues** permission, and try again.
 
 ## Data and cost
 
-- Vexo sends OpenAI, for each group:
+- For each of the top 10 groups, Vexo sends OpenAI:
   - The error name.
   - The error message, with numbers, quoted text, and email addresses removed.
   - The name of the top stack frame.
   - The screen name.
   - The average ANR stall time.
   - The counts.
-- Vexo doesn't add user, device, or session IDs, or full stack traces. Other personal data in error messages or screen names can still be sent.
+- Vexo doesn't add user, device, or session IDs, or full stack traces. Vexo can still send other personal data that's in error messages or screen names.
 - Each app's weekly report uses 10 AI credits. A week with no errors, ANRs, or rage taps uses none. Sending an issue to GitHub doesn't use credits.
 
 export default ({ children }) => <DocLayout current="ai-issues" previous={{href: '/react-native-guide/mobile-features/ask-vexo', label: 'Ask Vexo and AI Summaries'}} next={{href: '/react-native-guide/mobile-features/feature-flags', label: 'Feature Flags'}}>{children}</DocLayout>
