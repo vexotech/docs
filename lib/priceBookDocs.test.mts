@@ -52,7 +52,7 @@ function source(usage: string, quantity: number): { free: number; rate: string }
       rate: `${must(seats.match(/seat is \*\*(\$[\d.]+) per month\*\*/), 'the seat price')[1]} per seat`,
     };
   }
-  const row = must(section('Other usage').match(new RegExp(`^\\| \\[?${usage}\\]?(?:\\(#[\\w-]+\\))? \\| ([\\d,]+(?: million)?) \\| (\\$[\\d.]+ per \\w+)(?: from [\\d,]+(?: million)? to ([\\d,]+(?: million)?))?`, 'mi')), `the ${usage} row`);
+  const row = must(section('Other usage').match(new RegExp(`^\\| \\[?${usage}\\]?(?:\\(#[\\w-]+\\))? \\| ([\\d,]+(?: million)?) \\| (\\$[\\d.]+ per \\w+)(?: from [\\d,]+(?: million)? to ([\\d,]+(?: million)?), then \\$[\\d.]+ per \\w+)? \\|$`, 'mi')), `the ${usage} row`);
   // Export rows are graduated too: the first rate covers a line only up to the end of its band.
   if (row[3]) assert.ok(quantity <= count(row[3]), `${quantity} ${usage} leave the first paid band`);
   if (usage === 'feature flag requests') {
