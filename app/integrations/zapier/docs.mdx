@@ -10,15 +10,15 @@ Webhooks by Zapier needs a paid Zapier plan. See [Zapier's guide to triggering Z
 
 1. In Zapier, create a Zap. For its trigger, choose **Webhooks by Zapier** and the **Catch Hook** event. Leave **Pick off a Child Key** empty.
 2. On the trigger's **Test** tab, copy the webhook URL.
-3. In Vexo, open the app's **Settings** and go to **Webhook**. Set **Delivers** to **Custom events**, enter a **Webhook Name**, paste the Zapier URL in **Webhook URL**, and click **Update Hook Information**.
+3. In Vexo, open **App Settings** and go to **Webhook**. Set **Delivers** to **Custom events**, enter a **Webhook Name**, paste the Zapier URL in **Webhook URL**, and click **Update Hook Information**.
 4. Send a custom event from your app, or send one with the [server-side capture API](/server-side/capture):
 
-```bash
-curl -X POST 'https://api.vexo.co/v1/capture' \
-  -H 'X-Api-Key: YOUR_API_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{ "distinctId": "user@example.com", "event": "zapier_test", "properties": { "plan": "pro" } }'
-```
+   ```bash
+   curl -X POST 'https://api.vexo.co/v1/capture' \
+     -H 'X-Api-Key: YOUR_API_KEY' \
+     -H 'Content-Type: application/json' \
+     -d '{ "distinctId": "user@example.com", "event": "zapier_test", "properties": { "plan": "pro" } }'
+   ```
 
 5. In Zapier, click **Test trigger**, pick the request, and add the Zap's actions.
 
@@ -36,7 +36,9 @@ To run the Zap for some events only, add a **Filter by Zapier** step on **Name**
 
 ## Start a Zap from alerts
 
-Follow the same steps, but set **Delivers** to **Alerts (threshold & anomaly)**. Each alert that fires starts the Zap once, with the fields of the [alert webhook](/settings/app-settings/alerts#how-vexo-sends-alerts), such as `alertType`, `label`, `appName`, `value`, and `threshold`. To get both, set the **Webhook** section to alerts, and send custom events to a second Zap from **Data export & API**, under **Outbound webhooks**.
+Follow steps 1 to 3, but set **Delivers** to **Alerts (threshold & anomaly)**. Each alert that fires starts the Zap once, with the fields of the [alert webhook](/settings/app-settings/alerts#how-vexo-sends-alerts), such as `alertType`, `label`, `appName`, `value`, and `threshold`. **Test trigger** finds a request only after an alert fires, so build the Zap's actions from the fields in the alert webhook example, and test it when the next alert fires.
+
+The **Webhook** section delivers either custom events or alerts. To get both, set it to alerts, and send custom events to a second Zap from **Data export & API**, under **Outbound webhooks**.
 
 ## Security
 
@@ -47,7 +49,6 @@ A Catch Hook can't check Vexo's `X-Vexo-API-Token` header or signature, so treat
 | Problem | Fix |
 | --- | --- |
 | **Test trigger** finds no request | Send a custom event after you save the webhook in Vexo, and wait up to a minute: Vexo sends events in batches. |
-| The Zap runs once with all the events together | **Pick off a Child Key** is set. Clear it, so Zapier splits the array. |
 | A property is missing from the Zap | Zapier lists only the fields of the requests that it caught. Send an event that has the property, and test the trigger again. |
 
 export default ({ children }) => <DocLayout current="zapier" previous={{href: '/integrations/linear', label: 'Linear'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
