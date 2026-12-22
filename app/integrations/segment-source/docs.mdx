@@ -6,7 +6,7 @@ Send the events that you already collect with Segment to Vexo. In your own Segme
 
 This integration is the reverse of the [Segment integration](/settings/app-settings/integrations#segment), which forwards Vexo's custom events to Segment.
 
-Every plan includes Segment as a source. Each `track` call that Vexo stores counts as one event toward your plan, the same as an SDK event. `identify` calls don't count.
+Every plan includes Segment as a source. Each `track` call that Vexo stores counts as one event toward your plan, the same as an SDK event. `identify` calls don't count. If your app sends the same event with the Vexo SDK and through Segment, Vexo stores and counts both, so send each event through only one of them.
 
 ## Connect Segment
 
@@ -37,7 +37,7 @@ Each app has its own token and webhook URL. To send events to more than one app,
 Vexo doesn't store a call's other fields, such as `context`.
 
 - **People.** Vexo records each call under its `userId`, or under its `anonymousId` if it has no `userId`. Vexo doesn't join an `anonymousId` to a `userId` later. To show Segment's events on the same person as the app's sessions, use the same `userId` in Segment that you pass to `identifyDevice()` in your app. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
-- **Retries.** Segment retries a call that gets a `5xx` response or no response. For 5 days, Vexo ignores a `track` call whose `messageId` it already stored, so Vexo doesn't count a retried `track` call twice. Segment gives every call a `messageId`; Vexo doesn't store a `track` call without one. When Vexo can't store a call for a temporary reason, it responds with `503` so that Segment retries it.
+- **Retries.** Segment retries a call that gets a `5xx` response or no response. For 5 days, Vexo ignores a `track` call whose `messageId` it already stored, so Vexo doesn't count a retried `track` call twice. Segment gives every call a `messageId`; Vexo doesn't store a `track` call without one. When Vexo can't store a call for a temporary reason, it responds with `503` so that Segment retries it. Vexo applies a retried `identify` call when it arrives, so its traits can replace the values from a newer `identify` call.
 - **Limits.** The limits for SDK events apply. When the app is over its events cap, or the account is over its event limit, Vexo responds with `406` to `track` calls. When the account is over its event limit, Vexo also responds with `406` to `identify` calls, even though `identify` calls don't count toward the limit. Segment doesn't retry these calls. See [Usage and Limits](/settings/usage-limits). Vexo responds with `413` to a call over 1 MB.
 - **No loops.** Vexo skips any `track` call whose `anonymousId` is the device ID of a device in one of your Vexo apps, so the events that Vexo forwarded to Segment don't come back. The **Server** devices that Vexo creates for Segment calls have IDs of their own, so Vexo still stores later calls from the same Segment user. Vexo also doesn't forward the events that it received from Segment, even if your Segment integration sends to a different Segment workspace. Don't set Segment's `anonymousId` to a Vexo device ID.
 
