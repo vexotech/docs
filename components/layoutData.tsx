@@ -157,6 +157,7 @@ export const sidebarData: SidebarData = [
         children: [
             { title: 'Revenue analytics', name: 'revenue-analytics', href: '/integrations/revenue-analytics' },
             { title: 'Install attribution', name: 'attribution', href: '/integrations/attribution' },
+            { title: 'PagerDuty', name: 'pagerduty', href: '/integrations/pagerduty' },
         ]
     },
     {
