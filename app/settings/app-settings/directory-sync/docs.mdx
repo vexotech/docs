@@ -33,7 +33,7 @@ Use the Okta app integration that you created for [Vexo SSO](/settings/team-secu
 
 1. In the Okta Admin Console, open the app, and go to the **General** tab.
 2. Under **App Settings**, click **Edit**, select **Enable SCIM provisioning**, and click **Save**.
-3. Go to the **Provisioning** tab, and under **Integration**, click **Edit**. Enter:
+3. Go to the **Provisioning** tab, and under **Integration**, click **Edit**. Set the following:
    - **SCIM connector base URL**: `https://api.vexo.co/scim/v2`.
    - **Unique identifier field for users**: `userName`.
    - **Supported provisioning actions**: **Push New Users** and **Push Profile Updates**. You don't need **Push Groups**: Vexo doesn't map groups to roles.
