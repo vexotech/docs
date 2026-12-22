@@ -4,12 +4,12 @@ import { DocLayout } from '../../../../components';
 
 With directory sync, your Vexo team follows your identity provider. When your IT team assigns someone to Vexo in the identity provider, that person joins your Vexo team. When IT deactivates or removes someone whom directory sync added or linked, Vexo removes their access as soon as the identity provider sends the change. For exceptions, see [When Vexo doesn't add someone](#when-vexo-doesnt-add-someone) and [Limits](#limits).
 
-Vexo is a SCIM 2.0 service provider: your identity provider, such as Okta or Microsoft Entra ID, sends changes to Vexo's SCIM endpoint, and Vexo applies each change when it arrives.
+Vexo is a System for Cross-domain Identity Management (SCIM) 2.0 service provider: your identity provider, such as Okta or Microsoft Entra ID, sends changes to Vexo's SCIM endpoint, and Vexo applies each change when it arrives.
 
 ## Before you begin
 
-- Directory sync comes with the Enterprise plan, which includes the team audit log. To get it, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
-- Set up SSO first, and verify your email domains. Directory sync adds only people whose email address is in one of your verified domains. For more information, see [SSO and Team Security](/settings/team-security#set-up-sso).
+- Directory sync comes with the Enterprise plan, which includes the team audit log. To get the Enterprise plan, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
+- Set up single sign-on (SSO) first, and verify your email domains. Directory sync adds only people whose email address is in one of your verified domains. For more information, see [SSO and Team Security](/settings/team-security#set-up-sso).
 - You must be the account owner.
 
 ## Create a SCIM token
@@ -65,7 +65,7 @@ Use the enterprise application that you created for [Vexo SSO](/settings/team-se
 6. Under **Settings**, set **Scope** to **Sync only assigned users and groups**, and assign the people or groups who use Vexo in **Users and groups**.
 7. Set **Provisioning Status** to **On**, and click **Save**.
 
-Entra ID provisions on its own schedule, so changes can take a while to reach Vexo. To offboard someone at once, unassign them in Entra ID, and then use Entra ID's **Provision on demand** for them. Removing them from your Vexo team yourself also ends their access to your apps at once, but it doesn't sign them out of Vexo or revoke their tokens; directory sync does that when the change arrives.
+Entra ID provisions on its own schedule, so changes can take a while to reach Vexo. To offboard someone at once, unassign them in Entra ID, or remove them from the group that assigns them, and then use Entra ID's **Provision on demand** for them. Removing them from your Vexo team yourself also ends their access to your apps at once, but it doesn't sign them out of Vexo or revoke their tokens; directory sync does that when the change arrives.
 
 ## What happens when your directory changes
 
@@ -90,10 +90,10 @@ Vexo refuses to add a person in these cases, and your identity provider shows th
 - **Their email address isn't in one of your verified domains.** Vexo never creates or links an account for an address outside your verified domains. [Verify the domain](/settings/team-security#verify-your-email-domain) first.
 - **They already have a Vexo account that's outside your team.** Vexo links an existing account only if it already holds a seat on your account. Invite them to your team in **Settings** > **Team**, which gives them a seat at once, and then retry the provisioning.
 - **Every seat is in use.** Add a [seat](/settings/subscription#seats), or remove a member.
-- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and 2FA still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the Vexo app in your identity provider. You then sign in to Vexo with your password instead of SSO.
+- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and two-factor authentication (2FA) still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the Vexo app in your identity provider. If a group assigns you, remove yourself from that group. You then sign in to Vexo with your password instead of SSO.
 - **Your account isn't on the Enterprise plan.** Vexo refuses every new person and every reactivation, and doesn't record the refusal in the audit log.
 
-After you fix the cause, have your identity provider send the person again, for example, by retrying the failed provisioning. Until directory sync adds or links a person, it can't remove them either: if your identity provider removes someone whom directory sync never added or linked, remove them from your Vexo team yourself.
+After you fix the cause, have your identity provider send the person again: in Okta, retry the failed task in **Dashboard** > **Tasks**; in Entra ID, use **Provision on demand** for the person. Until directory sync adds or links a person, it can't remove them either: if your identity provider removes someone whom directory sync never added or linked, remove them from your Vexo team yourself.
 
 ## Limits
 
@@ -105,6 +105,6 @@ After you fix the cause, have your identity provider send the person again, for 
 
 ## Audit log
 
-Your [team audit log](/settings/app-settings/audit-log#what-the-log-records) records each person whom directory sync adds, links, reactivates, or removes, and each refusal except those because your account isn't on the Enterprise plan. The actor is `scim`. It also records each SCIM token change. For the entries, see `SCIM_PROVISION`, `SCIM_DEPROVISION`, and `SCIM_SETUP` there.
+Your [team audit log](/settings/app-settings/audit-log#what-the-log-records) records each person whom directory sync adds, links, reactivates, or removes, and each refusal, except refusals that happen because your account isn't on the Enterprise plan. The actor is `scim`. It also records each SCIM token change. For the entries, see `SCIM_PROVISION`, `SCIM_DEPROVISION`, and `SCIM_SETUP` there.
 
 export default ({ children }) => <DocLayout current="directory-sync" previous={{href: '/settings/app-settings/team', label: 'Team and Roles'}} next={{href: '/settings/app-settings/audit-log', label: 'Audit Log'}}>{children}</DocLayout>
