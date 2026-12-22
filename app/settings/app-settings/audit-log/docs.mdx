@@ -59,7 +59,7 @@ These entries belong to your account, not to one app, so they appear only in the
 | `SCIM_DEPROVISION` | Directory sync removes a person whom it added or linked, after your identity provider deactivated, suspended, unassigned, or deleted them. The actor is `scim`. | The person's email address | `personalAccessTokens` and `mcpTokens`: how many personal access tokens and MCP refresh tokens Vexo revoked |
 | `SCIM_SETUP` | You create or rotate your [SCIM token](/settings/app-settings/directory-sync#create-a-scim-token), or turn off directory sync, which deletes the token. | Your email address | `change`: `token_created`, `token_rotated`, or `token_revoked` |
 
-A person's sign-ins appear in their own account's log and in the log of every account where they hold a seat. If a member leaves your team, their earlier sign-ins stay in your log. Personal access token changes appear only in the token holder's own log.
+A person's sign-ins appear in their own account's log and in the log of every account where they hold a seat. If a member leaves your team, their earlier sign-ins stay in your log. `PAT_CREATE`, `PAT_ROTATE`, and `PAT_REVOKE` entries appear only in the token holder's own log. When directory sync revokes a member's tokens, your log records only how many, in `SCIM_DEPROVISION`.
 
 The team audit log doesn't include SSO, security requirement, or personal access token entries from before it became available.
 
