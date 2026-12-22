@@ -21,7 +21,7 @@ If Vexo says that it couldn't reach PagerDuty and that a test incident might hav
 
 After you connect PagerDuty, the next hourly check opens an incident for each rule whose metric breaks it, even if the rule already sent its alert in the last 6 hours. Tell your on-call team before you connect during an ongoing problem.
 
-To replace the key, paste a new one and click **Save**. To stop sending alerts to PagerDuty, click **Disconnect**. Either way, Vexo first tries to resolve each open incident with the old key. If PagerDuty doesn't answer, Vexo keeps the old key connected and asks you to try again in a minute. See [Troubleshooting](#troubleshooting).
+To replace the key, paste a new one and click **Save**. To stop sending alerts to PagerDuty, click **Disconnect**. Either way, Vexo first tries to resolve each open incident with the old key, even if the rule's metric still breaks it. If PagerDuty doesn't answer, Vexo keeps the old key connected and asks you to try again in a minute. See [Troubleshooting](#troubleshooting). After you replace the key, the next hourly check opens a new incident with the new key for each rule whose metric still breaks it. Tell your on-call team before you replace the key or disconnect during an ongoing problem.
 
 ## How incidents work
 
