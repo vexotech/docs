@@ -1,13 +1,16 @@
 name: Test
 
 # Vercel builds every PR but runs neither the unit tests nor ESLint, so this job does. The job name is the check name
-# to mark as required.
-on: pull_request
+# to mark as required. The push to main also saves the yarn cache that every PR's first run restores.
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
-# Cancel superseded runs on the same PR.
+# Cancel superseded runs on the same ref.
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
@@ -20,18 +23,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
+      # engines.node in package.json, the version Vercel builds with.
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: package.json
           cache: yarn
 
       - name: Install dependencies
+        id: install
         run: yarn install --frozen-lockfile
 
       - name: Unit tests
         run: yarn test
 
+      # Lint even when the tests failed, so one run reports both.
       - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: yarn lint
