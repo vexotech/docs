@@ -95,7 +95,7 @@ Masking needs a native rebuild: an over-the-air JavaScript update doesn't turn i
 To check masking before you turn off blur in your production app, do the following:
 
 1. Create a separate Vexo app.
-2. In that app's **Settings**, under **Mobile Tracking**, clear **Blur session replays**.
+2. In that app's **Settings**, under **Mobile Tracking**, make sure that [Enable session replays](/react-native-guide/mobile-settings#enable-session-replays) is selected, and clear **Blur session replays**.
 3. Make a new development build with `vexo-analytics` X.Y.Z or later, and pass the separate app's API key to `vexo()`. In this build, don't set `sessionReplay: false` or a `sessionReplaySampleRate` below 1.
 4. In the development build, open each screen that shows sensitive content. If your app uses `requireConsent`, call `grantConsent()` first, because the SDK sends nothing before consent.
 5. In the separate app's session replays, open each replay and confirm that a solid block covers the sensitive content.
