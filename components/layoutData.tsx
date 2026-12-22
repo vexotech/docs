@@ -58,6 +58,7 @@ export const sidebarData: SidebarData = [
                             { title: 'Retention', name: 'retention', href: '/react-native-guide/mobile-features/dashboard/retention' },
                             { title: 'Customize your Dashboard', name: 'customize-dashboard', href: '/react-native-guide/mobile-features/dashboard/customize-dashboard' },
                             { title: 'Funnels', name: 'funnels', href: '/react-native-guide/mobile-features/dashboard/funnels' },
+                            { title: 'Engagement Matrix', name: 'engagement-matrix', href: '/react-native-guide/mobile-features/dashboard/engagement-matrix' },
                             { title: 'User Flow', name: 'user-flow', href: '/react-native-guide/mobile-features/dashboard/user-flow' },
                             { title: 'Custom Metrics', name: 'custom-metrics', href: '/react-native-guide/mobile-features/dashboard/custom-metrics' },
                         ]
@@ -67,7 +68,8 @@ export const sidebarData: SidebarData = [
                     { title: 'Locations', name: 'locations', href: '/react-native-guide/mobile-features/locations' },
                     { title: 'Error Triage', name: 'error-triage', href: '/react-native-guide/mobile-features/error-triage' },
                     { title: 'Release Health', name: 'release-health', href: '/react-native-guide/mobile-features/release-health' },
-                    { title: 'Session Replays & Heatmaps', name: 'session-replays-heatmaps', href: '/react-native-guide/mobile-features/session-replays-heatmaps' },
+                    { title: 'Session Replays', name: 'session-replays', href: '/react-native-guide/mobile-features/session-replays' },
+                    { title: 'Heatmaps', name: 'session-replays-heatmaps', href: '/react-native-guide/mobile-features/session-replays-heatmaps' },
                     { title: 'Console Logs', name: 'console-logs', href: '/react-native-guide/mobile-features/console-logs' },
                     { title: 'Custom Events', name: 'custom-events', href: '/react-native-guide/mobile-features/custom-events' },
                     { title: 'In-App Surveys', name: 'surveys', href: '/react-native-guide/mobile-features/surveys' },
@@ -179,6 +181,7 @@ export const sidebarData: SidebarData = [
                 defaultOpen: false,
                 children: [
                     { title: 'General Information', name: 'app-general-information', href: '/settings/app-settings/app-general-information' },
+                    { title: 'Email Digests', name: 'digests', href: '/settings/app-settings/digests' },
                     { title: 'Webhooks', name: 'webhooks', href: '/settings/app-settings/webhooks' },
                     { title: 'Export API', name: 'export-api', href: '/settings/app-settings/export-api' },
                     { title: 'Alerts', name: 'alerts', href: '/settings/app-settings/alerts' },
