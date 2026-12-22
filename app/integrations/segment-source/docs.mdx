@@ -29,12 +29,12 @@ To check an `identify` call, open the person with the call's `userId` (or its `a
 | Segment call | In Vexo |
 | --- | --- |
 | `track` | A custom event named by `event`, with `properties` as its properties and `timestamp` as its time |
-| `identify` | The person's traits, from `traits` |
+| `identify` | The person's traits: Vexo sets each trait in `traits`, removes a trait set to `null`, and leaves the person's other traits unchanged |
 | `page`, `screen`, `group`, `alias` | Nothing. If your mapping sends one, Vexo drops it and responds with `200`. |
 
 - **People.** Vexo records each call under its `userId`, or under its `anonymousId` if it has no `userId`. Vexo doesn't join an `anonymousId` to a `userId` later. To show Segment's events on the same person as the app's sessions, use the same `userId` in Segment that you pass to `identifyDevice()` in your app. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
 - **Retries.** Segment retries a call that gets a `5xx` response or no response. For 5 days, Vexo ignores a `track` call whose `messageId` it already stored, so Vexo doesn't count a retried `track` call twice. Segment gives every call a `messageId`; Vexo doesn't store a `track` call without one. When Vexo can't store a call for a temporary reason, it responds with `503` so that Segment retries it.
-- **Limits.** The limits for SDK events apply. When the app is over its events cap, or the account is over its event limit, Vexo responds to `track` and `identify` calls with `406`, and Segment doesn't retry the call. See [Usage and Limits](/settings/usage-limits). Vexo responds with `413` to a call over 1 MB.
+- **Limits.** The limits for SDK events apply. When the app is over its events cap, or the account is over its event limit, Vexo responds with `406` to `track` calls and also to `identify` calls, even though `identify` calls don't count toward the limit. Segment doesn't retry these calls. See [Usage and Limits](/settings/usage-limits). Vexo responds with `413` to a call over 1 MB.
 - **No loops.** Vexo skips any `track` call whose `anonymousId` is the device ID of a device in one of your Vexo apps, so the events that Vexo forwarded to Segment don't come back. The **Server** devices that Vexo creates for Segment calls have IDs of their own, so Vexo still stores later calls from the same Segment user. Vexo also doesn't forward the events that it received from Segment. Don't set Segment's `anonymousId` to a Vexo device ID.
 
 ## Security
