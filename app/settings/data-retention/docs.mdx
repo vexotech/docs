@@ -14,18 +14,18 @@ Vexo deletes your data once it's older than your plan's retention period:
 | Paid | 24 months | 24 months |
 | Paid, with extended retention | 3, 4, or 5 years | 3, 4, or 5 years |
 
-- **Events, sessions, replays, screenshots, and people** covers what your apps and websites capture: events, session replays and their files, heatmap screenshots, AI summaries of sessions, location history, scheduled export files, and the people in your **People** pages. Vexo measures age from when the data was captured.
-- **Daily statistics** are the per-day totals behind your dashboard's charts, such as downloads, active users, sessions, and errors per day. Some of them count a person by their Vexo device ID only, without their user ID or traits.
+- **Events, sessions, replays, screenshots, and people** covers what your apps and websites capture: events, session replays and their files, heatmap screenshots, AI summaries of sessions, location history, in-app survey responses, AI issue reports, scheduled export files, and the people in your **People** pages. Vexo measures age from when the data was captured.
+- **Daily statistics** are the per-day totals behind your dashboard's charts, such as active users, sessions, and errors per day. Some of them count a person by their Vexo device ID only, without their user ID or traits. Revenue events follow the same period. Download counts keep one first-seen row per device, without a user ID, for as long as the app exists.
 - Every night, starting at 04:00 UTC, Vexo deletes the data that has passed its period. It disappears from your dashboard and the API at once.
-- When a person has had no activity for the whole period, Vexo deletes them too, with their user ID, traits, and location history. If they use your app again, Vexo counts them as a new person.
+- When a person has had no activity for the whole period, Vexo deletes their devices too, with their location history. If they use your app again, Vexo counts them as a new person. Their traits stay until you [erase the person](#erase-a-persons-data).
 - When a screen's heatmap screenshot passes the period, the next visit to that screen captures a new one.
-- When a paid plan ends, your apps keep the paid period for 30 more days. After that, the free plan's period applies, and Vexo deletes data older than 60 days.
+- When a paid plan ends, your apps keep the paid period for 30 more days. After that, the free plan's periods apply, and Vexo deletes data older than 60 days, and daily statistics older than 13 months.
 
 Data that you've already collected stays stored for its retention period when Vexo stops collecting new data, for example when you reach the free allowance or an app reaches its usage cap.
 
 ## Erase a person's data
 
-To act on a person's request to erase their data, for example under the GDPR or the CCPA, erase every device that you identified as that person, or one device if you never identified them. You need write access to the app, which the app's owner has, and your email address must be verified.
+To act on a person's request to erase their data, for example under the GDPR or the CCPA, erase every device that you identified as that person, or one device if you never identified them. You need the `MANAGE` permission on the app, which the app's owner and the Admin role have, and your email address must be verified.
 
 ### Erase from the dashboard
 
@@ -60,7 +60,7 @@ curl --location --request POST 'https://api.vexo.co/apps/{appId}/erasures' \
 
 The user ID travels in the request body, so it doesn't appear in URLs or server logs. If no device has that user ID, the request still succeeds and returns a receipt with no devices.
 
-To erase one device, for example a person you never identified, send a `DELETE` request with the device's Vexo ID, which the top of the person's page shows:
+To erase one device, for example a person you never identified, send a `DELETE` request with the device's Vexo ID, which the top of the person's page shows if you never identified the person:
 
 ```bash
 curl --location --request DELETE 'https://api.vexo.co/apps/{appId}/devices/{deviceId}/data' \
@@ -77,6 +77,7 @@ An erasure removes the following for each of the person's devices:
 - Their session replays, including the recorded files.
 - AI summaries of their sessions, and the comments and share links on their sessions.
 - Their location records.
+- Their in-app survey responses, the personalized emails that Vexo generated for them, and, when you erase by user ID, their revenue events.
 - Heatmap screenshots taken on their device models and app versions. Vexo can't tell which device uploaded a screenshot, so this can also remove screenshots that other people's devices uploaded; the next visit to the screen on that app version captures it again.
 - The user ID that you set with `identifyDevice`, the device's own identifier, and its traits. The device record stays, without them.
 
@@ -104,7 +105,7 @@ When you delete your account, Vexo deletes every app that you own, as described 
 
 Vexo backs up its databases so that it can recover from a failure. Data that you erase or delete, or that passes its retention period, can remain in those backups until they expire:
 
-- Events, sessions, and statistics: up to 52 days. Vexo keeps three weeks of daily backups, and then holds deleted backup files for 30 more days.
-- Accounts, apps, people, and replay records: up to 2 days.
+- Events, sessions, statistics, and the analytics database's copies of people and replay records: up to 52 days. Vexo keeps three weeks of daily backups, and then holds deleted backup files for 30 more days.
+- Accounts, apps, and the main records of people and replays: up to 2 days.
 
 export default ({ children }) => <DocLayout current="data-retention" previous={{href: '/settings/app-settings/delete-application', label: 'Delete Application'}} next={{href: '/settings/team-security', label: 'SSO and Team Security'}}>{children}</DocLayout>

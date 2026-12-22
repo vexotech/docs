@@ -23,7 +23,7 @@ These entries appear in the app's audit log and in the team audit log.
 | `PERMISSION_REVOKE` | The app's owner removes a person from the app. | The person's email address | None |
 | `APP_TRANSFER` | The owner transfers the app to someone else. | The new owner's email address | None |
 | `API_KEY_CREATE` | Someone creates an API key for the app. | None | None |
-| `DATA_ERASURE` | Someone [erases a person's data](/settings/data-retention#erase-a-persons-data). | The device ID | What was erased from each store |
+| `DATA_ERASURE` | Someone [erases a person's data](/settings/data-retention#erase-a-persons-data). | The device ID, or for an erasure by user ID, the SHA-256 hash of the user ID | What was erased from each store |
 | `ERROR_GROUP_ASSIGN` | Someone assigns an [error group](/react-native-guide/mobile-features/error-triage) to a team member. | The assignee's email address | None |
 | `ERROR_GROUP_UNASSIGN` | Someone removes an error group's assignee. | The error group's fingerprint | None |
 | `APP_PURGE` | Vexo permanently deletes a deleted app's data. Because a deleted app's own log is closed, you see this entry in the team audit log. | The app's ID | None |
