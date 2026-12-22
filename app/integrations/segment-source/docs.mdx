@@ -22,7 +22,7 @@ Segment as a source is included on every plan. Each `track` call that Vexo store
 6. Turn on the destination.
 7. Send a `track` call through the source, such as from your app or with **Send test event** in the mapping. In Vexo, open **Custom Events** and look for the event at the call's `timestamp`. Vexo ignores a `track` call whose `messageId` it stored in the last 5 days, so a test event that you resend unchanged doesn't appear again.
 
-To check an `identify` call, open the person with the call's `userId` (or its `anonymousId`, if it has no `userId`) in **People**, and check that their traits match the call's `traits`.
+To check an `identify` call, open the person with the call's `userId` (or its `anonymousId`, if it has no `userId`) in **People**, and check that their traits include the call's `traits`.
 
 ## How Segment calls become Vexo data
 
