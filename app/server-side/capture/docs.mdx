@@ -198,17 +198,34 @@ This section applies to every SDK.
 - **Circuit breaker.** After a batch uses up its retries, later batches get a single attempt each until a request succeeds, which restores the normal retries. An unreachable API doesn't hold up your process.
 - **Dropped and failed messages.** After a `200`, the SDK reports each message in [`dropped`](#responses) with the API's reason and never sends it again. It resends only the messages in `failed`, with the same `messageId` and the same backoff, and the resends count against the batch's `maxRetries`. If they still fail, it reports them the same way as dropped messages, in the error's `dropped` list (`Dropped` in Go), each with the API's reason.
 - **Shutdown deadline.** Shutting down stops the timer and sends everything queued, for up to `shutdownTimeout`. At the deadline, the SDK aborts the request in flight and any retry wait, starts no new attempt, and reports the messages that it didn't send. In `vexo-node` 0.1.0, one more request can still start at the deadline, so `shutdown()` can take up to `timeout` longer than `shutdownTimeout`. Shutting down again is safe. After shutdown, the SDK drops each new message and reports it as an error.
-- **Errors.** `capture` and `identify` never throw. The SDK reports every failure to your error callback, except in Go, where `Capture` and `Identify` return queue-time errors instead of reporting them. A send failure carries the affected messages and, when there is one, the HTTP status or the API's reason for each message. An error about a message that couldn't be queued carries only a description.
+- **Errors.** `capture` and `identify` never throw. The SDK reports every failure to your error callback, except in Go, where `Capture` and `Identify` return queue-time errors instead of reporting them. A send failure carries the affected messages and, when there is one, the HTTP status or the API's reason for each message. An error about a message that couldn't be queued carries only a description. In `vexo-node` 0.1.0, `capture` and `identify` throw instead of dropping a message that they can't read or convert: a `distinctId`, `event`, or `messageId` with no string form, such as an object with a `null` prototype (which Express 5's `req.query` is), throws a `TypeError`, and an error that a getter or `toString()` on the message throws passes through. In `vexo-python` 0.1.0, `capture` and `identify` raise instead of dropping a message that they can't convert: a `timestamp` that's a `NaN` or infinite number, pandas `NaT`, or a `datetime` that's out of range in UTC raises `ValueError` or `OverflowError`, and an argument whose truth test or `str()` raises, such as a pandas `Series`, raises that error.
 
-Each SDK sends what's still queued when your process exits normally, except Go, which has no exit hook. A process that's killed, for example with `SIGKILL`, loses what's still queued.
+Each SDK sends what's still queued when your process exits normally, except Go, which has no exit hook. A process that's killed, for example with `SIGKILL`, loses what's still queued, and so can a worker that a worker pool stops; see [Worker pools](#worker-pools).
 
 | SDK | Send the queue now | Shut down | Runs at exit |
 | --- | --- | --- | --- |
-| Node.js | `await vexo.flush()` | `await vexo.shutdown()` | `beforeExit`, which doesn't run after `process.exit()` or when a signal stops the process |
-| Python | `vexo.flush()` | `vexo.shutdown()` | `atexit`, which doesn't run when a signal stops the process |
+| Node.js | `await vexo.flush()` | `await vexo.shutdown()` | `beforeExit`, which doesn't run after `process.exit()`, when a signal stops the process, or when `worker.terminate()` stops a worker thread |
+| Python | `vexo.flush()` | `vexo.shutdown()` | `atexit`, which doesn't run when a signal stops the process or in a worker that some pools stop; see [Worker pools](#worker-pools) |
 | Go | `client.Flush(ctx)` | `client.Close(ctx)` | None: call `defer client.Close(ctx)` |
 
 In a serverless function or an edge runtime, send the queue in every request; see [Edge and serverless runtimes](#edge-and-serverless-runtimes).
+
+#### Worker pools
+
+Some worker pools stop a worker in a way that skips the exit hook, so the worker loses what it still has queued:
+
+- **Node.js:** a pool that stops an idle worker thread with `worker.terminate()`, such as Piscina.
+- **Python:** Celery's prefork pool, whose child processes end with `os._exit`, for example when `--max-tasks-per-child` replaces one, when the pool shrinks, or at a warm shutdown. `multiprocessing.Pool.terminate()`, which leaving a `with Pool() as pool:` block also calls, stops its workers with `SIGTERM`. In `vexo-python` 0.1.0, a `multiprocessing` child process that's forked (the `fork` start method, the default on Linux before Python 3.14) loses what it queued on a client that it inherited from its parent, even when it ends normally, such as a `Pool` worker that `maxtasksperchild` replaces. On Python 3.12 and earlier, it also loses what it queued on a client that it created itself.
+
+In a worker pool, call `flush()` at the end of each task. In Celery, you can instead shut the client down from the `worker_process_shutdown` signal, which runs in a child process just before it exits. Celery doesn't guarantee that the signal runs, so `flush()` at the end of each task is the safer choice.
+
+```python
+from celery.signals import worker_process_shutdown
+
+@worker_process_shutdown.connect
+def shutdown_vexo(**kwargs):
+    vexo.shutdown()
+```
 
 ### Node.js
 
@@ -270,7 +287,7 @@ vexo.shutdown()
 - `capture(distinct_id, event, properties=None, timestamp=None, message_id=None)`. `timestamp` is a `datetime` (a naive one is read as UTC), epoch milliseconds, or an ISO 8601 string with an offset.
 - Options are keyword arguments, and durations are in seconds, such as `flush_interval=5.0`.
 - `on_error` receives an exception. A send failure has `batch` (the messages it held): it's a `VexoError`, or for a network failure an `OSError`, such as `urllib.error.URLError`. A report of messages that Vexo dropped is a `VexoError` with `dropped` (a list of dicts with `message` and `reason`). Every `VexoError` has `status`: the HTTP status of a rejected batch, or `None`. An error about a message that couldn't be queued is a `VexoError` with no other fields. By default, `on_error` logs to the `vexo` logger.
-- You can create the client before your server forks workers (gunicorn `--preload`, Celery prefork): each child process starts its own sending thread, and the parent sends only what it queued itself.
+- You can create the client before your server forks workers (gunicorn `--preload`, Celery prefork): each child process starts its own sending thread, and the parent sends only what it queued itself. A worker that a pool stops can lose what it still has queued; see [Worker pools](#worker-pools).
 
 On AWS Lambda, Google Cloud Functions, and Azure Functions, see [AWS Lambda](#aws-lambda).
 
