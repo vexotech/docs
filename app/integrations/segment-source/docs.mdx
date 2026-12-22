@@ -33,7 +33,7 @@ To check the connection, send a `track` call from Segment, then look for its eve
 - **People.** Vexo names the person with the call's `userId`, or with its `anonymousId` before the user is known. Use the same ID in Segment that you pass to `identifyDevice()` in your app, so Segment's events join the same person as the app's sessions. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
 - **Retries.** Segment retries a call that didn't reach Vexo. Vexo stores each `messageId` once within 5 days, so a retried call isn't counted twice. When Vexo can't store a call for a temporary reason, it answers `503` so Segment retries it.
 - **Limits.** The same limits as SDK events apply: an app over its events cap, or an account over its event limit, gets `406`, and Segment doesn't retry it. See [Usage and Limits](/settings/usage-limits). A call over 1 MB gets `413`.
-- **No loops.** If you also forward Vexo's custom events to Segment, Vexo recognizes the events that it sent and doesn't store them again: it skips any call whose `anonymousId` is the device ID of a device in one of your Vexo apps. Don't set Segment's `anonymousId` to a Vexo device ID.
+- **No loops.** If you also forward Vexo's custom events to Segment, Vexo doesn't forward the events it received from Segment, and it doesn't store again the events that it sent: it skips any call whose `anonymousId` is the device ID of a device in one of your Vexo apps. Don't set Segment's `anonymousId` to a Vexo device ID.
 
 ## Security
 
