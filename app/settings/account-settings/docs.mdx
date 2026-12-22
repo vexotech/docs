@@ -21,20 +21,30 @@ You can sign in to Vexo with your email address and password, GitHub, Google, or
 
 On the sign-in or sign-up page, click **Continue with Google** or **Continue with Microsoft**.
 
-To create a new account this way, the provider must confirm your email address:
+To create a new account this way, the provider must have verified your email address:
 
 - **Google**: the address must be verified with Google.
 - **Microsoft**: the address must be in a domain that your organization verified with Microsoft, or belong to a personal Microsoft account.
 
-If a Vexo account already uses that email address, Vexo doesn't connect Google or Microsoft to it automatically. Sign in the way you usually do, with your password or GitHub, and then [connect the provider](#connect-or-disconnect-google-or-microsoft).
+If a Vexo account already uses that email address, Vexo doesn't sign you in and doesn't connect Google or Microsoft to it automatically. Sign in the way you usually do, and then [connect the provider](#connect-or-disconnect-google-or-microsoft).
 
 Vexo recognizes you by your Google or Microsoft account, not by its email address. If your account uses two-factor authentication, Vexo asks for your code after Google or Microsoft signs you in.
 
 ## Connect or disconnect Google or Microsoft
 
-In **Settings** > **Security** > **Sign-in methods**, click **Connect Google** or **Connect Microsoft**, and sign in to the provider. To stop using a provider, click **Disconnect Google** or **Disconnect Microsoft**, and then click **Disconnect** to confirm. You can connect one Google account and one Microsoft account. To use a different Google or Microsoft account, disconnect the current one, and then connect the other.
+To connect a provider:
 
-An account that you created with Google or Microsoft has no password. Before you disconnect the provider, set a password with **Forgot password?** on the sign-in page.
+1. In **Settings** > **Security** > **Sign-in methods**, click **Connect Google** or **Connect Microsoft**.
+2. Sign in to the provider.
+
+An account that you created with Google or Microsoft has no password. If the provider is your only sign-in method, set a password before you disconnect it: sign out, and then click **Forgot password?** on the sign-in page.
+
+To disconnect a provider:
+
+1. In **Settings** > **Security** > **Sign-in methods**, click **Disconnect Google** or **Disconnect Microsoft**.
+2. Click **Disconnect** to confirm.
+
+You can connect one Google account and one Microsoft account. To use a different Google or Microsoft account, disconnect the current one, and then connect the other.
 
 Members of a team that [requires SSO](/settings/team-security#require-sso) can't sign in with Google or Microsoft.
 
