@@ -2,13 +2,13 @@ import { DocLayout } from '../../../../components';
 
 # Directory sync (SCIM)
 
-With directory sync, your Vexo team follows your identity provider. When your IT team assigns someone to Vexo in the identity provider, they join your Vexo team. When IT deactivates or removes them, Vexo removes their access.
+With directory sync, your Vexo team follows your identity provider. When your IT team assigns someone to Vexo in the identity provider, they join your Vexo team. When IT deactivates or removes someone whom directory sync added, Vexo removes their access as soon as the identity provider sends the change. For exceptions, see [Limits](#limits).
 
-Vexo is a SCIM 2.0 service provider: your identity provider, such as Okta or Microsoft Entra ID, sends changes to Vexo's SCIM endpoint as they happen.
+Vexo is a SCIM 2.0 service provider: your identity provider, such as Okta or Microsoft Entra ID, sends changes to Vexo's SCIM endpoint, and Vexo applies each change when it arrives.
 
 ## Before you begin
 
-- Directory sync comes with the Enterprise plan. To get it, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
+- Directory sync comes with the Enterprise plan, which includes the team audit log. To get it, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
 - Set up SSO first, and verify your email domains. Directory sync adds only people whose email address is in one of your verified domains. For more information, see [SSO and Team Security](/settings/team-security#set-up-sso).
 - You must be the account owner.
 
@@ -22,7 +22,7 @@ Your identity provider authenticates to Vexo with a bearer token that you create
 
 Your identity provider needs both values. It sends the token in the HTTP `Authorization` header, as `Bearer <token>`.
 
-Once the token exists, **Directory sync (SCIM)** shows when it was created, when it was last used, and how many members it manages.
+After you create the token, **Directory sync (SCIM)** shows when it was created, when it was last used, and how many members it manages.
 
 - To replace the token, click **Rotate token**, and confirm. The old token stops working at once, so paste the new one into your identity provider right away.
 - To stop provisioning, click **Turn off directory sync**, and then click **Turn off**. Vexo deletes the token, so your identity provider can't add or remove members until you create a new one.
@@ -32,14 +32,14 @@ Once the token exists, **Directory sync (SCIM)** shows when it was created, when
 Use the Okta app integration that you created for [Vexo SSO](/settings/team-security#identity-provider-guides).
 
 1. In the Okta Admin Console, open the app, and go to the **General** tab.
-2. Under **App Settings**, click **Edit**, turn on SCIM provisioning, and click **Save**.
+2. Under **App Settings**, click **Edit**, select **Enable SCIM provisioning**, and click **Save**.
 3. Go to the **Provisioning** tab, and under **Integration**, click **Edit**. Enter:
    - **SCIM connector base URL**: `https://api.vexo.co/scim/v2`.
    - **Unique identifier field for users**: `userName`.
-   - **Supported provisioning actions**: **Push New Users** and **Push Profile Updates**. **Push Groups** is optional.
+   - **Supported provisioning actions**: **Push New Users** and **Push Profile Updates**. You don't need **Push Groups**: Vexo doesn't map groups to roles.
    - **Authentication Mode**: **HTTP Header**, with your SCIM token as the bearer token.
 4. Click **Test Connector Configuration**, close the results, and click **Save**.
-5. Under **Provisioning** > **To App**, click **Edit**, enable **Create Users**, **Update User Attributes**, and **Deactivate Users**, and click **Save**.
+5. Under **Provisioning** > **To App**, click **Edit**, select **Enable** for **Create Users**, **Update User Attributes**, and **Deactivate Users**, and click **Save**.
 6. On the **Assignments** tab, assign the people or groups who use Vexo.
 
 ## Connect Microsoft Entra ID
@@ -71,17 +71,17 @@ Entra ID provisions on its own schedule, so changes can take a while to reach Ve
 
 | In your identity provider | In Vexo |
 | --- | --- |
-| You assign a person to Vexo. | The person joins your team with the Analyst role on every app that you own. If they don't have a Vexo account, Vexo creates one on a free seat, with their email address verified, and they sign in with SSO. If they already hold a seat on your account, Vexo links their account and keeps their roles. |
+| You assign a person to Vexo. | The person joins your team with the Analyst role on every app that you own. If they don't have a Vexo account, Vexo creates one on one of your account's available seats, with their email address verified, and they sign in with SSO. If they already hold a seat on your account, Vexo links their account and keeps their roles. |
 | You deactivate, suspend, unassign, or delete a person. | Vexo removes them from your team and from every app that you own, and turns off the share links that they made on your apps. Vexo also signs them out of every Vexo session, and revokes every personal access token and MCP refresh token of their Vexo account, including ones that they use outside your team. |
-| You reactivate a person. | They rejoin your team with the Analyst role on every app, if a seat is free. Their earlier roles aren't restored. |
+| You reactivate a person. | They rejoin your team with the Analyst role on every app that you own, if a seat is available. Vexo doesn't restore their earlier roles. |
 
-Vexo creates the account with the person's work email address, or with their `userName` when the identity provider sends no email address.
+Vexo uses the person's work email address, or their `userName` when the identity provider sends no email address. It checks that address against your verified domains, and creates the account with it.
 
-Vexo removes access even if your account is no longer on the Enterprise plan.
+If your account is no longer on the Enterprise plan, Vexo refuses to add or reactivate people, but still removes them.
 
 An MCP access token that was issued before the removal keeps working until it expires, within an hour. It can't reach your apps, because the person no longer has a role on them.
 
-To give a member a role other than Analyst, change it in Vexo. For more information, see [Team and roles](/settings/app-settings/team#give-a-member-a-role).
+To give a member a role other than Analyst, change it in Vexo. For more information, see [Team and Roles](/settings/app-settings/team#give-a-member-a-role).
 
 ## When Vexo doesn't add someone
 
@@ -96,7 +96,8 @@ After you fix the cause, have your identity provider send the person again, for 
 
 ## Limits
 
-- Everyone joins as Analyst. Vexo accepts groups, so group push succeeds, but groups don't map to Vexo roles.
+- Directory sync manages only the people it added or linked. Members whom your identity provider never sends stay on your team: remove them in Vexo.
+- New members join as Analyst. Vexo accepts groups, so group push succeeds, but groups don't map to Vexo roles.
 - Directory sync never changes a Vexo account's email address, and name changes in your directory don't update the Vexo account.
 - When you turn off directory sync in Vexo or provisioning in your identity provider, the people it added stay on your team. To remove them, remove them in Vexo.
 - Vexo limits SCIM requests per team. Over the limit, it answers with HTTP status `429`, and your identity provider tries again later.
@@ -105,8 +106,8 @@ After you fix the cause, have your identity provider send the person again, for 
 
 Every change that directory sync makes appears in your [team audit log](/settings/app-settings/audit-log), with the actor `scim`:
 
-- `SCIM_PROVISION`: a person joined, rejoined, or couldn't be added. The entry shows `created`, `reactivated`, or `refused` with the reason: `domain_not_verified`, `outside_team`, `no_free_seat`, or `owner`.
-- `SCIM_DEPROVISION`: a person was removed. The entry shows how many personal access tokens and MCP tokens Vexo revoked.
+- `SCIM_PROVISION`: Vexo adds or re-adds a person, or refuses to add them. The entry shows `created`, `reactivated`, or `refused` with the reason: `domain_not_verified`, `outside_team`, `no_free_seat`, or `owner`.
+- `SCIM_DEPROVISION`: Vexo removes a person. The entry shows how many personal access tokens and MCP refresh tokens Vexo revoked.
 
 Each time you create or rotate the SCIM token, or turn off directory sync, the log records `SCIM_SETUP`.
 
