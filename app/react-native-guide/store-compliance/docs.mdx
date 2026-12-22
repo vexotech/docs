@@ -63,7 +63,9 @@ disableTracking();
 
 **Visual indication** — the SDK does not render a recording indicator, so show your own persistent indicator while tracking is enabled.
 
-**Masking** — with `vexo-analytics` X.Y.Z or later, the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked. Other text and web views aren't masked by default. Wrap other sensitive views in `<VexoMask>`. A `<VexoUnmask>` inside it stays visible:
+### Masking
+
+With `vexo-analytics` X.Y.Z or later, the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked. Other text and web views aren't masked by default. Wrap other sensitive views in `<VexoMask>`. A `<VexoUnmask>` inside it stays visible:
 
 ```jsx
 import { Text } from 'react-native';
