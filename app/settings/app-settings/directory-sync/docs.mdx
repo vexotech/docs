@@ -84,8 +84,6 @@ Entra ID provisions on its own schedule, so changes can take a while to reach Ve
 
 Vexo uses the person's work email address, or their `userName` when the identity provider sends no email address. It checks that address against your verified domains, and creates the account with it.
 
-If your account is no longer on the Enterprise plan, Vexo refuses to add or reactivate people, but still removes them.
-
 An MCP access token that was issued before the removal keeps working until it expires, within an hour. It can't reach your apps, because the person no longer has a role on them.
 
 To give a member a role other than Analyst, change it in Vexo. For more information, see [Team and Roles](/settings/app-settings/team#give-a-member-a-role).
@@ -98,7 +96,7 @@ Vexo refuses to add a person in these cases, and your identity provider shows th
 - **They already have a Vexo account that's outside your team.** Vexo links an existing account only if it already holds a seat on your account. Invite them to your team in **Settings** > **Team**, which gives them a seat at once, and then retry the provisioning.
 - **Every seat is in use.** Add a [seat](/settings/subscription#seats), or remove a member.
 - **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and two-factor authentication (2FA) still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the app that provisions Vexo. If a group assigns you, remove yourself from that group. In Okta, and in Entra ID if one enterprise application handles both SSO and provisioning, unassigning yourself also removes your SSO access. You then sign in to Vexo with your password.
-- **Your account isn't on the Enterprise plan.** Vexo refuses every new person and every reactivation, and doesn't record the refusal in the audit log.
+- **Your account isn't on the Enterprise plan.** Vexo refuses every new person and every reactivation, but still removes people whom it added or linked.
 
 After you fix the cause, have your identity provider send the person again: in Okta, retry the failed task in **Dashboard** > **Tasks**; in Entra ID, use **Provision on demand** for the person. Until directory sync adds or links a person, it can't remove them either: if your identity provider removes someone whom directory sync never added or linked, remove them from your Vexo team yourself.
 
@@ -112,6 +110,6 @@ After you fix the cause, have your identity provider send the person again: in O
 
 ## Audit log
 
-Your [team audit log](/settings/app-settings/audit-log#what-the-log-records) records each person whom directory sync adds, links, reactivates, or removes, and each refusal, except refusals that happen because your account isn't on the Enterprise plan. The actor is `scim`. It also records each SCIM token change. For the entries, see `SCIM_PROVISION`, `SCIM_DEPROVISION`, and `SCIM_SETUP` there.
+Your [team audit log](/settings/app-settings/audit-log#what-the-log-records) records directory sync's changes and your SCIM token changes as `SCIM_PROVISION`, `SCIM_DEPROVISION`, and `SCIM_SETUP` entries.
 
 export default ({ children }) => <DocLayout current="directory-sync" previous={{href: '/settings/app-settings/team', label: 'Team and Roles'}} next={{href: '/settings/app-settings/audit-log', label: 'Audit Log'}}>{children}</DocLayout>
