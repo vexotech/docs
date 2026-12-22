@@ -1,0 +1,115 @@
+import { DocLayout } from '../../../../components';
+
+# Directory sync (SCIM)
+
+With directory sync, your Vexo team follows your identity provider. When your IT team assigns someone to Vexo in the identity provider, that person joins your Vexo team. When IT deactivates or removes someone whom directory sync added or linked, Vexo removes their access as soon as the identity provider sends the change. For exceptions, see [When Vexo doesn't add someone](#when-vexo-doesnt-add-someone) and [Limits](#limits).
+
+Vexo is a System for Cross-domain Identity Management (SCIM) 2.0 service provider: your identity provider, such as Okta or Microsoft Entra ID, sends changes to Vexo's SCIM endpoint, and Vexo applies each change when it arrives.
+
+## Before you begin
+
+- Directory sync comes with the Enterprise plan, which includes the team audit log. To get the Enterprise plan, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
+- Set up single sign-on (SSO) first, and verify your email domains. Directory sync adds only people whose email address is in one of your verified domains. For more information, see [SSO and Team Security](/settings/team-security#set-up-sso).
+- You must be the account owner.
+
+## Create a SCIM token
+
+Your identity provider authenticates to Vexo with a bearer token that you create in Vexo.
+
+1. In **Settings** > **Security** > **Team security**, go to **Directory sync (SCIM)**.
+2. Copy the **SCIM base URL**: `https://api.vexo.co/scim/v2`.
+3. Click **Create token**, copy the **SCIM token**, and then click **Done**. Vexo shows the token only once.
+
+Your identity provider needs both values. It sends the token in the HTTP `Authorization` header, as `Bearer <token>`.
+
+After you create the token, **Directory sync (SCIM)** shows when it was created, when it was last used, and how many members it manages.
+
+- To replace the token, click **Rotate token**, and confirm. The old token stops working at once, so paste the new one into your identity provider right away.
+- To stop provisioning, click **Turn off directory sync**, and then click **Turn off**. Vexo deletes the token, so your identity provider can't add or remove members until you create a new one.
+
+## Connect Okta
+
+Use the Okta app integration that you created for [Vexo SSO](/settings/team-security#identity-provider-guides).
+
+1. In the Okta Admin Console, open the app, and go to the **General** tab.
+2. Under **App Settings**, click **Edit**, select **Enable SCIM provisioning**, and click **Save**.
+3. Go to the **Provisioning** tab, and under **Integration**, click **Edit**. Set the following:
+   - **SCIM connector base URL**: `https://api.vexo.co/scim/v2`.
+   - **Unique identifier field for users**: `userName`.
+   - **Supported provisioning actions**: **Push New Users** and **Push Profile Updates**. You don't need **Push Groups**: Vexo doesn't map groups to roles.
+   - **Authentication Mode**: **HTTP Header**, with your SCIM token as the bearer token.
+4. Click **Test Connector Configuration**, close the results, and click **Save**.
+5. Under **Provisioning** > **To App**, click **Edit**, select **Enable** for **Create Users**, **Update User Attributes**, and **Deactivate Users**, and click **Save**.
+6. On the **Assignments** tab, assign the people or groups who use Vexo. If Okta offers **Provision User** for people who were assigned before you turned on provisioning, click it, so that Okta sends them to Vexo.
+
+## Connect Microsoft Entra ID
+
+Use the enterprise application that you created for [Vexo SSO](/settings/team-security#identity-provider-guides). If you set up SSO with an app registration, create an enterprise application for provisioning instead. To create it, in the Microsoft Entra admin center, do the following:
+
+1. Go to **Enterprise applications** > **New application** > **Create your own application**.
+2. Enter a name.
+3. Select **Integrate any other application you don't find in the gallery (Non-gallery)**.
+4. Click **Create**.
+
+To set up provisioning in the enterprise application, do the following:
+
+1. In the Microsoft Entra admin center, go to **Enterprise applications**, and open the app.
+2. Go to **Provisioning**, and set **Provisioning Mode** to **Automatic**.
+3. Under **Admin Credentials**, enter:
+   - **Tenant URL**: `https://api.vexo.co/scim/v2`.
+   - **Secret Token**: your SCIM token.
+4. Click **Test Connection**, and then click **Save**.
+5. Under **Mappings**, keep the default user attribute mappings. Vexo uses these, and reads the name attributes only to name an account that it creates:
+
+   | Vexo attribute | Entra ID attribute |
+   | --- | --- |
+   | `userName` | `userPrincipalName` |
+   | `emails[type eq "work"].value` | `mail` |
+   | `name.givenName` | `givenName` |
+   | `name.familyName` | `surname` |
+   | `active` | The default `IsSoftDeleted` expression |
+
+6. Under **Settings**, set **Scope** to **Sync only assigned users and groups**, and assign the people or groups who use Vexo in **Users and groups**. If you created a separate app for provisioning, assign the same people or groups who use Vexo SSO.
+7. Set **Provisioning Status** to **On**, and click **Save**.
+
+Entra ID provisions on its own schedule, so changes can take a while to reach Vexo. To offboard someone at once, unassign them in Entra ID, or remove them from the group that assigns them, and then use Entra ID's **Provision on demand** for them. Removing them from your Vexo team yourself also ends their access to your apps at once, but it doesn't sign them out of Vexo or revoke their tokens; directory sync does that when the change arrives.
+
+## What happens when your directory changes
+
+| In your identity provider | In Vexo |
+| --- | --- |
+| You assign a person to Vexo. | If they don't have a Vexo account, Vexo creates one, using one of your available seats, with their email address verified. They join your team with the Analyst role on every app that you own, and sign in with SSO. If they already hold a seat on your account, Vexo links their account and keeps their roles. |
+| You deactivate, suspend, unassign, or delete a person whom directory sync added or linked. | Vexo removes them from your team and from every app that you own, and turns off the share links that they made on your apps. Vexo also signs them out of every Vexo session, and revokes every personal access token and MCP refresh token of their Vexo account, including ones that they use outside your team. |
+| You reactivate a person. | They rejoin your team with the Analyst role on every app that you own, if a seat is available. Vexo doesn't restore their earlier roles. |
+
+Vexo uses the person's work email address, or their `userName` when the identity provider sends no email address. It checks that address against your verified domains, and creates the account with it.
+
+An MCP access token that was issued before the removal keeps working until it expires, within an hour. It can't reach your apps, because the person no longer has a role on them.
+
+To give a member a role other than Analyst, change it in Vexo. For more information, see [Team and Roles](/settings/app-settings/team#give-a-member-a-role).
+
+## When Vexo doesn't add someone
+
+Vexo refuses to add a person in these cases, and your identity provider shows the error:
+
+- **Their email address isn't in one of your verified domains.** Vexo never creates or links an account for an address outside your verified domains. [Verify the domain](/settings/team-security#verify-your-email-domain) first.
+- **They already have a Vexo account that's outside your team.** Vexo links an existing account only if it already holds a seat on your account. Invite them to your team in **Settings** > **Team**, which gives them a seat at once, and then retry the provisioning.
+- **Every seat is in use.** Add a [seat](/settings/subscription#seats), or remove a member.
+- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and two-factor authentication (2FA) still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the app that provisions Vexo. If a group assigns you, remove yourself from that group. In Okta, and in Entra ID if one enterprise application handles both SSO and provisioning, unassigning yourself also removes your SSO access. You then sign in to Vexo with your password.
+- **Your account isn't on the Enterprise plan.** Vexo refuses every new person and every reactivation, but still removes people whom it added or linked.
+
+After you fix the cause, have your identity provider send the person again: in Okta, retry the failed task in **Dashboard** > **Tasks**; in Entra ID, use **Provision on demand** for the person. Until directory sync adds or links a person, it can't remove them either: if your identity provider removes someone whom directory sync never added or linked, remove them from your Vexo team yourself.
+
+## Limits
+
+- Directory sync manages only the people it added or linked. Members whom your identity provider never sends stay on your team: remove them in Vexo.
+- Vexo accepts groups, so group push succeeds, but groups don't map to Vexo roles.
+- Directory sync never changes a Vexo account's email address, and name changes in your directory don't update the Vexo account.
+- When you turn off directory sync in Vexo or provisioning in your identity provider, the people it added or linked stay on your team. To remove them, remove them in Vexo.
+- Vexo limits SCIM requests per team. Over the limit, it answers with HTTP status `429`, and your identity provider tries again later.
+
+## Audit log
+
+Your [team audit log](/settings/app-settings/audit-log#what-the-log-records) records directory sync's changes and your SCIM token changes as `SCIM_PROVISION`, `SCIM_DEPROVISION`, and `SCIM_SETUP` entries.
+
+export default ({ children }) => <DocLayout current="directory-sync" previous={{href: '/settings/app-settings/team', label: 'Team and Roles'}} next={{href: '/settings/app-settings/audit-log', label: 'Audit Log'}}>{children}</DocLayout>
