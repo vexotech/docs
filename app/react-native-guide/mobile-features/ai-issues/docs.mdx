@@ -11,14 +11,14 @@ The account owner turns on the report for all of the account's mobile apps.
 1. Open your account **Settings**.
 2. Under **AI issue discovery**, turn on **Weekly AI issue report**.
 
-The first report arrives the next Monday. To stop the reports, turn the setting off. The latest report stays in the inbox until your data retention removes it.
+The first report arrives the next Monday. To stop the reports, turn the setting off. The latest report stays in your app's **AI issues** inbox until your data retention removes it.
 
 ## How Vexo finds issues
 
 Every Monday at 06:00 UTC, Vexo takes each app's previous week, Monday through Sunday (UTC), and groups three kinds of signal:
 
 - **Errors**, by error name, message, and top stack frame: the same groups as [Error triage](/react-native-guide/mobile-features/error-triage).
-- **App not responding (ANR)**, by screen.
+- **ANRs**, by screen.
 - **Rage taps**, 4 or more taps within 2 seconds, by screen.
 
 Vexo ranks the groups by the number of sessions they reached and sends the top 10 to OpenAI, which writes a title, a short summary, and where to look in your code for each one.
@@ -36,7 +36,7 @@ The inbox shows the latest weekly report. An issue that happens again in a later
 
 ## Send an issue to a coding agent
 
-**Send to GitHub** opens a GitHub issue with the write-up, the numbers, and links to the example replays, in the repository linked to your app. To draft a fix, assign or mention your coding agent on the issue, as its docs describe, such as GitHub Copilot or Claude Code.
+**Send to GitHub** opens a GitHub issue with the write-up, the numbers, and links to the example replays, in the repository linked to your app. To draft a fix, assign the issue to your coding agent, such as GitHub Copilot or Claude Code, or mention the agent on the issue, as the agent's documentation describes.
 
 You need the app's `MANAGE` permission. For more information, see [Team and roles](/settings/app-settings/team).
 
@@ -44,7 +44,7 @@ You need the app's `MANAGE` permission. For more information, see [Team and role
 2. In **AI issues**, click **Send to GitHub** on an issue.
 3. Click **View GitHub issue** to open it.
 
-Each issue opens one GitHub issue. In a public repository, anyone can read it. If sending fails, check that the repository has issues turned on, accept the VexoAI app's **Issues** permission for it in your GitHub settings, and try again.
+Each issue opens one GitHub issue. In a public repository, anyone can read it. If sending fails, check that the repository has issues turned on. Then, in the GitHub settings of the account or organization where the VexoAI app is installed, accept the app's request for the **Issues** permission, and try again.
 
 The write-up comes from your app's error messages and screen names, which your app's users can influence, so review the GitHub issue before you assign it to a coding agent.
 
