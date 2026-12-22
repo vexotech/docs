@@ -52,9 +52,9 @@ Each request that your app makes for [feature flags](/react-native-guide/mobile-
 
 ### Other usage
 
-{/* Restates the meter prices and AI_CREDIT_COSTS in vexo-web src/_utils/pricing.ts (the pricing page's price book); change them together. */}
+{/* Restates the meter prices in vexo-api ops/stripe/stripe_usage_meters.py and ExportRowsMeter.TIERS, the ai_credits.* properties in vexo-api application.properties, and the price book in vexo-web src/_utils/pricing.ts (vexotech/vexo-web#591); change them together. */}
 
-Some features are metered too. Every account gets a free amount of each one every month. Past it, usage is billed monthly in arrears on accounts with billing enabled, at the same prices on every paid plan, Business included.
+Some features are metered too. Each one has a free amount every month. Past it, usage is billed monthly in arrears on accounts with billing enabled, at the same prices with or without the Business package.
 
 | Usage | Free each month | Then |
 | --- | --- | --- |
@@ -65,20 +65,18 @@ Some features are metered too. Every account gets a free amount of each one ever
 
 Export rows are graduated like events: each rate applies only to the rows that fall inside its band. For example, at **60 million export rows** in a billing period, the first 10 million are free, the next 40 million are billed at $5 per million, and the last 10 million at $2 per million: **$220** for the period.
 
-AI credits pay for AI features: a session summary costs 3 credits, a natural-language query or an Ask Vexo question costs 1, and AI issue discovery costs 10 for each app each week.
+AI credits pay for AI features past their own free limits: past its limit, a session summary costs 3 credits, and a question about your data or an Ask Vexo question costs 1. AI issue discovery has no free limit and costs 10 credits for each app each week.
 
-Signing in with Google or Microsoft is free on every plan.
+### Plans and the Business package
 
-### Plans
-
-- **Free:** the free amounts above, with no card required.
-- **Pay-as-you-go:** add billing, and pay for usage past the free amounts at the rates on this page.
-- **Business:** $299 a month, or $249 a month billed annually ($2,988 a year), on top of your usage. Adds single sign-on, custom roles, the team audit log, and a 99.5% uptime SLA. See [Business plan](/settings/business).
-- **Enterprise:** includes Business, adds SIEM export of the team audit log, and is sold through a conversation with the Vexo team. Email hello@vexo.co.
+- **Free:** 500,000 events and 1,000 session replays a month, with no card required.
+- **Premium (pay-as-you-go):** add billing, and pay for usage past the free amounts at the rates on this page.
+- **Business package:** an add-on to any paid plan, for $299 a month, or $249 a month billed annually ($2,988 a year), on top of your usage. It adds single sign-on, custom roles, the team audit log, and a 99.5% uptime SLA. See [Business package](/settings/business).
+- **Enterprise:** includes the Business package, adds SIEM export of the team audit log, and is sold through a conversation with the Vexo team. Email hello@vexo.co.
 
 ### Example bill
 
-A mid-size app on monthly Business, for one month:
+A mid-size app on Premium with the monthly Business package, for one month:
 
 | Usage | Billed |
 | --- | --- |
@@ -89,10 +87,10 @@ A mid-size app on monthly Business, for one month:
 | 2 million export rows (within the free 10 million) | $0.00 |
 | 3 million feature flag requests (2 million past the free 1 million) | $40.00 |
 | 2,500 survey responses (1,000 past the free 1,500) | $30.00 |
-| Business, billed monthly | $299.00 |
+| Business package, billed monthly | $299.00 |
 | **Total** | **$539.70** |
 
-Amounts are before discounts and tax. The same app without Business pays $240.70.
+Amounts are before discounts and tax. The usage lines are on your plan's monthly invoice, billed in arrears. The Business package is billed in advance, on its own invoice. Without the Business package, the same app pays $240.70.
 
 ### Enabling billing
 
