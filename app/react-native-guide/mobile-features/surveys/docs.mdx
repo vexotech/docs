@@ -72,7 +72,7 @@ A person who closes the survey after answering some questions counts as a respon
 
 ## Privacy
 
-- The survey sheet is wrapped in `VexoMask`, so with `vexo-analytics` X.Y.Z or later, its answers are masked in session replays. With earlier versions, replays are protected by the replay blur setting, if it's on, as for every other input in your app.
+- The survey sheet is wrapped in `VexoMask`, so with `vexo-analytics` X.Y.Z or later, in a native build, its answers are masked in session replays. With earlier versions, replays are protected by the replay blur setting, if it's on, as for every other input in your app.
 - With `requireConsent`, the SDK fetches and sends nothing before `grantConsent()`. After `disableTracking()`, it fetches no surveys and sends no answers.
 - Answers are stored by Vexo and aren't sent to any other service. Erasing a person's data deletes their survey responses, and responses are kept as long as your app's session data.
 

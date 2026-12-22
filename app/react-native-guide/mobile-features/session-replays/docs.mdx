@@ -56,7 +56,7 @@ Replays that the device never records, or deletes because no trigger fired, aren
 ## How does Vexo protect private data in replays?
 
 - **Blur:** **Blur session replays** blurs every frame on the device before it's uploaded. It's on by default, in your app's **Settings** under **Mobile Tracking**.
-- **Masking:** with `vexo-analytics` X.Y.Z or later, the SDK masks text inputs, images, and views that you wrap in `<VexoMask>`, on the device. Masking needs a native rebuild. Other text isn't masked unless you set `masking: { maskAllText: true }` in `vexo()`. Keep blur on until you've checked every screen that shows sensitive content. For more, see [App Store & Play Compliance](/react-native-guide/store-compliance#app-review-2514-session-replay-needs-consent).
+- **Masking:** with `vexo-analytics` X.Y.Z or later, in a native build, the SDK masks sensitive views on the device. For what masking covers and when to keep blur on, see [App Store & Play Compliance](/react-native-guide/store-compliance#app-review-2514-session-replay-needs-consent).
 - **Wi-Fi only uploads:** **Send replays only on wifi** makes devices upload replays only over Wi-Fi.
 
 ## How long are replays, and how large?
