@@ -11,7 +11,7 @@ The account owner turns on the report for all of the account's apps.
 1. Open **Settings**.
 2. Under **AI issue discovery**, turn on **Weekly AI issue report**.
 
-The first report arrives the next Monday. To stop the reports, turn the setting off. Issues already found stay in the inbox until your data retention removes them.
+The first report arrives the next Monday. To stop the reports, turn the setting off. The latest report stays in the inbox until your data retention removes it.
 
 ## How Vexo finds issues
 
@@ -32,7 +32,7 @@ In your app, open **AI issues**. Each issue shows:
 - How many times it happened, in how many sessions, on how many devices.
 - Up to 3 example replays of sessions where it happened.
 
-An issue that happens again the next week keeps its place in the inbox, with that week's numbers and write-up.
+The inbox shows the latest weekly report. An issue that happens again in a later week stays the same issue, with that week's rank, numbers, and write-up, and keeps its GitHub issue if you sent one.
 
 ## Send an issue to a coding agent
 
@@ -42,13 +42,13 @@ An issue that happens again the next week keeps its place in the inbox, with tha
 2. In **AI issues**, click **Send to GitHub** on an issue.
 3. Click **View GitHub issue** to open it.
 
-You need edit access to the app. Each issue opens one GitHub issue. If GitHub refuses, check that the repository has issues turned on, accept the VexoAI app's **Issues** permission for it in your GitHub settings, and try again.
+You need the app's `MANAGE` permission. For more information, see [Team and roles](/settings/app-settings/team). Each issue opens one GitHub issue. If GitHub refuses, check that the repository has issues turned on, accept the VexoAI app's **Issues** permission for it in your GitHub settings, and try again.
 
 The write-up comes from your app's error messages and screen names, which your app's users can influence, so review the GitHub issue before you assign it to a coding agent.
 
 ## Data and cost
 
-- Vexo sends OpenAI the error name, the error message with numbers, quoted text, and email addresses removed, the name of the top stack frame, the screen name, and the counts. Vexo doesn't send user, device, or session IDs, or full stack traces.
+- Vexo sends OpenAI the error name, the error message with numbers, quoted text, and email addresses removed, the name of the top stack frame, the screen name, the average ANR stall time, and the counts. Vexo doesn't send user, device, or session IDs, or full stack traces.
 - Each app's weekly report uses 10 AI credits. A week with no errors, ANRs, or rage taps uses none. Sending an issue to GitHub doesn't use credits.
 
 export default ({ children }) => <DocLayout current="ai-issues" previous={{href: '/react-native-guide/mobile-features/ask-vexo', label: 'Ask Vexo and AI Summaries'}} next={{href: '/react-native-guide/mobile-features/feature-flags', label: 'Feature Flags'}}>{children}</DocLayout>
