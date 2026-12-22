@@ -160,6 +160,7 @@ export const sidebarData: SidebarData = [
             { title: 'PagerDuty', name: 'pagerduty', href: '/integrations/pagerduty' },
             { title: 'Segment as a source', name: 'segment-source', href: '/integrations/segment-source' },
             { title: 'Linear', name: 'linear', href: '/integrations/linear' },
+            { title: 'Zapier', name: 'zapier', href: '/integrations/zapier' },
         ]
     },
     {
