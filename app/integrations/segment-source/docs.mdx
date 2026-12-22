@@ -4,13 +4,13 @@ import { DocLayout } from '../../../components';
 
 Send the events that you already collect with Segment to Vexo. A Webhooks destination in your own Segment workspace sends each `track` call to Vexo as a custom event and each `identify` call as person traits, so you can use them in funnels, retention, and filters next to what Vexo records itself. Vexo never asks for access to your Segment workspace.
 
-This is the opposite direction of the [Segment integration](/settings/app-settings/integrations#segment) in **App Settings**, which forwards Vexo's custom events to Segment.
+This is the opposite direction of the [Segment integration](/settings/app-settings/integrations#segment) in **App settings**, which forwards Vexo's custom events to Segment.
 
 Segment as a source is included on every plan. Vexo counts these events toward your plan like events from the SDK.
 
 ## Connect Segment
 
-1. In Vexo, open **App Settings**, go to **Segment as a source**, and click **Generate token**. Copy the webhook URL and the token. Vexo shows the token only once.
+1. In Vexo, open **App settings**, go to **Segment as a source**, and click **Generate token**. Copy the webhook URL and the token. Vexo shows the token only once.
 2. In Segment, add the **Webhooks (Actions)** destination to the source whose events you want in Vexo. See [Segment's Webhooks (Actions) guide](https://www.twilio.com/docs/segment/connections/destinations/catalog/actions-webhook).
 3. In the destination's settings, paste the token in **Shared Secret**.
 4. Add a **Send** mapping that matches **Track** and **Identify** events, with:
