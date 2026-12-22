@@ -12,14 +12,15 @@ Segment as a source is included on every plan. Each `track` call that Vexo store
 
 1. In Vexo, open the app's **App settings**, go to **Segment as a source**, and click **Generate token**. Vexo shows the token only once, so copy it and the webhook URL now.
 2. In Segment, add the **Webhooks (Actions)** destination to the source whose events you want in Vexo. See [Segment's Webhooks (Actions) guide](https://www.twilio.com/docs/segment/connections/destinations/catalog/actions-webhook).
-3. In the destination's settings, paste the token in **Shared Secret**.
+3. In the destination's settings, paste the token in **Shared Secret**, and save the settings.
 4. Add a **Send** mapping that matches **Track** and **Identify** events, with:
    - **URL:** the webhook URL from step 1, such as `https://api.vexo.co/inbound/segment/YOUR_APP_ID`
    - **Method:** `POST`
    - **Data:** the whole event, which is the default
    - **Enable Batching:** off. Segment signs only the first event of a batch, so Vexo refuses batched requests.
-5. Turn on the destination.
-6. Send a `track` call through the source, such as from your app. In Vexo, open **Custom Events** and look for the event at the call's `timestamp`. Vexo ignores a `track` call whose `messageId` it stored in the last 5 days, so a test event that you resend unchanged doesn't appear again.
+5. Save the mapping. Segment creates a mapping turned off, so in the **Mappings** table, turn on its **Enabled** toggle.
+6. Turn on the destination.
+7. Send a `track` call through the source, such as from your app or with **Send test event** in the mapping. In Vexo, open **Custom Events** and look for the event at the call's `timestamp`. Vexo ignores a `track` call whose `messageId` it stored in the last 5 days, so a test event that you resend unchanged doesn't appear again.
 
 To check an `identify` call, open the person in **People**.
 
@@ -45,7 +46,7 @@ When you regenerate the token, the old token stops working right away. Segment d
 To replace the token:
 
 1. In the app's **App settings** > **Segment as a source**, click **Regenerate token**, and copy the new token.
-2. In Segment, paste the new token in **Shared Secret**.
+2. In Segment, paste the new token in **Shared Secret**, and save the settings.
 
 Vexo doesn't check when a signed call was sent, so anyone with a copy of a signed call can send it again. Vexo ignores a repeated `track` call for 5 days; after that, it stores and counts the call again. A repeated `identify` call sets that call's traits again, which can replace newer values. Keep the token secret. If the token or a copy of a signed call might have leaked, regenerate the token. Vexo then rejects calls signed with the old token.
 
@@ -54,6 +55,7 @@ Vexo doesn't check when a signed call was sent, so anyone with a copy of a signe
 | Problem | Fix |
 | --- | --- |
 | Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or **Enable Batching** is on. Turn off **Enable Batching** in the **Send** mapping. If calls still fail, regenerate the token and paste the new one in **Shared Secret**. |
+| Segment shows no deliveries | In the destination's **Mappings** table, make sure that the **Send** mapping's **Enabled** toggle is on, and that the destination is turned on. |
 | Segment shows status `400` | The request body isn't one JSON event. Set **Data** in the **Send** mapping to the whole event. |
 | Segment shows status `406` | The app reached its events cap, or your account reached its event limit. Segment doesn't retry these calls, so you lose those events. Raise the cap or your limit; see [Usage and Limits](/settings/usage-limits). |
 | Deliveries succeed, but an event is missing | Vexo stores only `track` and `identify` calls, a call needs a `userId` or an `anonymousId`, and a `track` call needs a `messageId`. Vexo ignores a `track` call that repeats a `messageId` from the last 5 days, and it shows each event at its `timestamp`, so check the date range. Vexo also skips a call whose `anonymousId` is a Vexo device ID; see **No loops** in [How Segment calls become Vexo data](#how-segment-calls-become-vexo-data). |
