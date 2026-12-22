@@ -8,7 +8,7 @@ Vexo is a SCIM 2.0 service provider: your identity provider, such as Okta or Mic
 
 ## Before you begin
 
-- Directory sync comes with the Enterprise package. To get it, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
+- Directory sync comes with the Enterprise plan. To get it, [contact us](mailto:hello@vexo.co?subject=Vexo%20Enterprise).
 - Set up SSO first, and verify your email domains. Directory sync adds only people whose email address is in one of your verified domains. For more information, see [SSO and Team Security](/settings/team-security#set-up-sso).
 - You must be the account owner.
 
@@ -24,8 +24,8 @@ Your identity provider needs both values. It sends the token in the HTTP `Author
 
 Once the token exists, **Directory sync (SCIM)** shows when it was created, when it was last used, and how many members it manages.
 
-- To replace the token, click **Rotate token**. The old token stops working at once, so paste the new one into your identity provider right away.
-- To stop provisioning, click **Turn off directory sync**. Vexo deletes the token, so your identity provider can't add or remove members until you create a new one.
+- To replace the token, click **Rotate token**, and confirm. The old token stops working at once, so paste the new one into your identity provider right away.
+- To stop provisioning, click **Turn off directory sync**, and then click **Turn off**. Vexo deletes the token, so your identity provider can't add or remove members until you create a new one.
 
 ## Connect Okta
 
@@ -77,7 +77,7 @@ Entra ID provisions on its own schedule, so changes can take a while to reach Ve
 
 Vexo creates the account with the person's work email address, or with their `userName` when the identity provider sends no email address.
 
-Vexo removes access even if your account no longer has the Enterprise package.
+Vexo removes access even if your account is no longer on the Enterprise plan.
 
 An MCP access token that was issued before the removal keeps working until it expires, within an hour. It can't reach your apps, because the person no longer has a role on them.
 
