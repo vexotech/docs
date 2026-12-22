@@ -54,7 +54,7 @@ Each request that your app makes for [feature flags](/react-native-guide/mobile-
 
 {/* Restates the meter prices in vexo-api ops/stripe/stripe_usage_meters.py and ExportRowsMeter.TIERS, the ai_credits.* properties in vexo-api application.properties, and the price book in vexo-web src/_utils/pricing.ts (vexotech/vexo-web#591); change them together. */}
 
-Some features are metered too. Each one has a free amount every month. If billing is enabled, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. AI credits start again on the 1st of each calendar month (UTC), and credits past the free 500 are billed on the invoice for the billing period in which you use them. The others start again with your billing period.
+Some features are metered too. Each one has a free amount every month. If you add billing, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. Without billing, AI features stop at their free limits, and Vexo shows no new surveys after the free responses. AI credits reset on the 1st of each calendar month (UTC), and credits past the free amount are billed on the invoice for the billing period in which you use them. All other usage resets at the start of each billing period.
 
 | Usage | Free each month | Then |
 | --- | --- | --- |
@@ -63,9 +63,9 @@ Some features are metered too. Each one has a free amount every month. If billin
 | [Feature flag requests](#feature-flag-requests) | 1 million | $20 per million |
 | Survey responses | 1,500 | $0.03 per response |
 
-Export rows are graduated like events: each rate applies only to the rows that fall inside its band. For example, at **60 million export rows** in a billing period, the first 10 million are free, the next 40 million are billed at $5 per million, and the last 10 million at $2 per million: **$220** for the period.
+Export rows are graduated like events: each rate applies only to the rows that fall inside its band. For example, at 60 million export rows in a billing period, the first 10 million are free, the next 40 million are billed at $5 per million, and the last 10 million at $2 per million: $220 for the period.
 
-Session summaries, questions through the [MCP server](/settings/mcp-server), and Ask Vexo questions each have a free limit, such as 20 summaries a day for each user. Past its limit, a summary uses 3 AI credits, and a question uses 1. AI issue discovery uses 10 credits for each app each week. The free 500 credits each month pay for these first.
+Session summaries, questions through the [MCP server](/settings/mcp-server), and Ask Vexo questions each have a free limit. Past its limit, a summary uses 3 AI credits, and a question uses 1. AI issue discovery uses 10 credits for each app each week. The free credits each month pay for these first.
 
 ### Plans and the Business package
 
@@ -78,7 +78,7 @@ Session summaries, questions through the [MCP server](/settings/mcp-server), and
 
 A mid-size app on Premium with the monthly Business package, for a billing period that starts on the 1st:
 
-| Usage | Billed |
+| Item | Billed |
 | --- | --- |
 | 5 million events (4.5 million past the free 500,000, at $30 per million) | $135.00 |
 | 3,000 session replays (2,000 past the included 1,000, at $3 per 1,000) | $6.00 |

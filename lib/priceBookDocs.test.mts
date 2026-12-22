@@ -26,11 +26,11 @@ function must(match: RegExpMatchArray | null, what: string): RegExpMatchArray {
 // Each usage's free amount and rate ("$20 per million"), from the section of the page that prices it.
 function source(usage: string, quantity: number): { free: number; rate: string } {
   if (usage === 'events') {
-    const bands = [...section('Rates').matchAll(/^\| ([\d.]+[KM]) – ([\d.]+[KM]) \| (\$\d+ per million) \|$/gm)]
+    const [first] = [...section('Rates').matchAll(/^\| ([\d.]+[KM]) – ([\d.]+[KM]) \| (\$\d+ per million) \|$/gm)]
       .map(([, from, to, rate]) => ({ from: count(from), to: count(to), rate }));
-    const band = bands.find(({ from, to }) => quantity > from && quantity <= to);
-    assert.ok(bands.length && band, `no single events band holds ${quantity} events`);
-    return { free: bands[0].from, rate: band.rate };
+    // Events are graduated, so one rate covers a line only inside the first paid band.
+    assert.ok(first && quantity > first.from && quantity <= first.to, `${quantity} events leave the first paid band`);
+    return { free: first.from, rate: first.rate };
   }
   if (usage === 'session replays') {
     const replays = section('Session replays');
@@ -46,7 +46,14 @@ function source(usage: string, quantity: number): { free: number; rate: string }
       rate: `${must(seats.match(/seat is \*\*(\$[\d.]+) per month\*\*/), 'the seat price')[1]} per seat`,
     };
   }
-  const row = must(section('Other usage').match(new RegExp(`^\\| \\[?${usage}\\]?(?:\\(#[\\w-]+\\))? \\| ([\\d,]+(?: million)?) \\| (\\$[\\d.]+ per \\w+)`, 'mi')), `the ${usage} row`);
+  const row = must(section('Other usage').match(new RegExp(`^\\| \\[?${usage}\\]?(?:\\(#[\\w-]+\\))? \\| ([\\d,]+(?: million)?) \\| (\\$[\\d.]+ per \\w+)(?: from [\\d,]+(?: million)? to ([\\d,]+(?: million)?))?`, 'mi')), `the ${usage} row`);
+  // Export rows are graduated too: the first rate covers a line only up to the end of its band.
+  if (row[3]) assert.ok(quantity <= count(row[3]), `${quantity} ${usage} leave the first paid band`);
+  if (usage === 'feature flag requests') {
+    const flags = section('Feature flag requests');
+    assert.equal(count(must(flags.match(/includes \*\*([\d,]+) flag requests/), 'the included flag requests')[1]), count(row[1]), 'the flag row and the flag section disagree on the free amount');
+    assert.equal(must(flags.match(/flag requests are \*\*(\$[\d.]+ per million)\*\*/), 'the flag rate')[1], row[2], 'the flag row and the flag section disagree on the rate');
+  }
   return { free: count(row[1]), rate: row[2] };
 }
 
@@ -102,7 +109,7 @@ test('the example bill without the Business package is the total less the Busine
 test('the export-rows example follows the export-rows rates', () => {
   const usage = section('Other usage');
   const row = must(usage.match(/^\| Export rows \| (\d+) million \| \$(\d+) per million from (\d+) million to (\d+) million, then \$(\d+) per million \|$/m), 'the export-rows row');
-  const example = must(usage.match(/at \*\*(\d+) million export rows\*\*.*: \*\*(\$[\d,.]+)\*\* for the period\./), 'the export-rows example');
+  const example = must(usage.match(/at (\d+) million export rows .*: (\$[\d,.]+) for the period\./), 'the export-rows example');
   const [free, low, from, upTo, high] = row.slice(1).map(Number);
   const rows = Number(example[1]);
   assert.equal(from, free, 'the paid band starts where the free rows end');
