@@ -58,7 +58,7 @@ Vexo checks alerts every hour, on the hour. After an alert fires, it waits 6 hou
 - Every Slack channel that you chose for the app. See [Slack](/settings/app-settings/integrations#slack).
 - The app's Microsoft Teams channel, if you connected one. See [Microsoft Teams](/settings/app-settings/integrations#microsoft-teams).
 - Each webhook in the app's **Webhook** settings whose **Delivers** is set to **Alerts (threshold & anomaly)**.
-- The app's PagerDuty service, if you connected one. Each rule opens an incident and resolves it when the metric recovers. See [PagerDuty](/integrations/pagerduty).
+- The app's PagerDuty service, if you connected one. PagerDuty doesn't wait for the 6-hour cooldown: Vexo checks the rule every hour, resolves the incident when the metric recovers, and opens it again when the metric breaks the rule again. See [PagerDuty](/integrations/pagerduty).
 
 A webhook receives the alert as JSON:
 
