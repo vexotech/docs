@@ -40,11 +40,11 @@ Use the Okta app integration that you created for [Vexo SSO](/settings/team-secu
    - **Authentication Mode**: **HTTP Header**, with your SCIM token as the bearer token.
 4. Click **Test Connector Configuration**, close the results, and click **Save**.
 5. Under **Provisioning** > **To App**, click **Edit**, select **Enable** for **Create Users**, **Update User Attributes**, and **Deactivate Users**, and click **Save**.
-6. On the **Assignments** tab, assign the people or groups who use Vexo.
+6. On the **Assignments** tab, assign the people or groups who use Vexo. If Okta offers **Provision User** for people who were assigned before you turned on provisioning, click it, so that Okta sends them to Vexo.
 
 ## Connect Microsoft Entra ID
 
-Use the enterprise application that you created for [Vexo SSO](/settings/team-security#identity-provider-guides). If you set up SSO with an app registration, create an enterprise application for provisioning instead, and assign the same people or groups to both apps:
+Use the enterprise application that you created for [Vexo SSO](/settings/team-security#identity-provider-guides). If you set up SSO with an app registration, create an enterprise application for provisioning instead. To create it, in the Microsoft Entra admin center, do the following:
 
 1. Go to **Enterprise applications** > **New application** > **Create your own application**.
 2. Enter a name.
@@ -69,7 +69,7 @@ To set up provisioning in the enterprise application, do the following:
    | `name.familyName` | `surname` |
    | `active` | The default `IsSoftDeleted` expression |
 
-6. Under **Settings**, set **Scope** to **Sync only assigned users and groups**, and assign the people or groups who use Vexo in **Users and groups**.
+6. Under **Settings**, set **Scope** to **Sync only assigned users and groups**, and assign the people or groups who use Vexo in **Users and groups**. If you created a separate app for provisioning, assign the same people or groups who use Vexo SSO.
 7. Set **Provisioning Status** to **On**, and click **Save**.
 
 Entra ID provisions on its own schedule, so changes can take a while to reach Vexo. To offboard someone at once, unassign them in Entra ID, or remove them from the group that assigns them, and then use Entra ID's **Provision on demand** for them. Removing them from your Vexo team yourself also ends their access to your apps at once, but it doesn't sign them out of Vexo or revoke their tokens; directory sync does that when the change arrives.
@@ -97,7 +97,7 @@ Vexo refuses to add a person in these cases, and your identity provider shows th
 - **Their email address isn't in one of your verified domains.** Vexo never creates or links an account for an address outside your verified domains. [Verify the domain](/settings/team-security#verify-your-email-domain) first.
 - **They already have a Vexo account that's outside your team.** Vexo links an existing account only if it already holds a seat on your account. Invite them to your team in **Settings** > **Team**, which gives them a seat at once, and then retry the provisioning.
 - **Every seat is in use.** Add a [seat](/settings/subscription#seats), or remove a member.
-- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and two-factor authentication (2FA) still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the app that provisions Vexo. If a group assigns you, remove yourself from that group. If the same app also handles SSO, as it does in Okta, and in Entra ID unless you created a separate enterprise application for provisioning, you then sign in to Vexo with your password instead of SSO.
+- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and two-factor authentication (2FA) still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the app that provisions Vexo. If a group assigns you, remove yourself from that group. In Okta, and in Entra ID if one enterprise application handles both SSO and provisioning, unassigning yourself also removes your SSO access. You then sign in to Vexo with your password.
 - **Your account isn't on the Enterprise plan.** Vexo refuses every new person and every reactivation, and doesn't record the refusal in the audit log.
 
 After you fix the cause, have your identity provider send the person again: in Okta, retry the failed task in **Dashboard** > **Tasks**; in Entra ID, use **Provision on demand** for the person. Until directory sync adds or links a person, it can't remove them either: if your identity provider removes someone whom directory sync never added or linked, remove them from your Vexo team yourself.
