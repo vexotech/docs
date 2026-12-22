@@ -38,7 +38,7 @@ To check an `identify` call, open the person in **People**.
 
 ## Security
 
-Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the secret encrypted and rejects any call without a valid signature with `401`.
+Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the token encrypted and rejects any call without a valid signature with `401`.
 
 When you regenerate the token, the old token stops working right away. Segment doesn't retry the calls that Vexo rejects with `401`, so you lose the events that Segment sends until you paste the new token. To keep that gap short, open the destination's settings in Segment before you start.
 
