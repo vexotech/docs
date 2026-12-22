@@ -6,7 +6,7 @@ Send the events that you already collect with Segment to Vexo. You add a Webhook
 
 This integration is the reverse of the [Segment integration](/settings/app-settings/integrations#segment) in **App settings**, which forwards Vexo's custom events to Segment.
 
-Segment as a source is included on every plan. Each `track` call counts as one event toward your plan, the same as an SDK event. `identify` calls don't count.
+Segment as a source is included on every plan. Each `track` call that Vexo stores counts as one event toward your plan, the same as an SDK event. `identify` calls don't count.
 
 ## Connect Segment
 
@@ -19,7 +19,7 @@ Segment as a source is included on every plan. Each `track` call counts as one e
    - **Data:** the whole event, which is the default
    - **Enable Batching:** off. Segment signs only the first event of a batch, so Vexo refuses batched requests.
 5. Turn on the destination.
-6. Send a `track` call through the source, such as from your app. In Vexo, open **Custom Events** and look for the event at the call's `timestamp`. Vexo ignores a `track` call whose `messageId` it received in the last 5 days, so a test event that you resend unchanged doesn't appear again.
+6. Send a `track` call through the source, such as from your app. In Vexo, open **Custom Events** and look for the event at the call's `timestamp`. Vexo ignores a `track` call whose `messageId` it stored in the last 5 days, so a test event that you resend unchanged doesn't appear again.
 
 To check an `identify` call, open the person in **People**.
 
@@ -47,7 +47,7 @@ To replace the token:
 1. In the app's **App settings** > **Segment as a source**, click **Regenerate token**, and copy the new token.
 2. In Segment, paste the new token in **Shared Secret**.
 
-The signature doesn't cover when a call was sent, so anyone with a copy of a signed call can send it again. Vexo ignores a repeated `track` call for 5 days; after that, it stores and counts the call again. A repeated `identify` call sets that call's traits again, which can replace newer values. Keep the token secret. If the token or a copy of a signed call might have leaked, regenerate the token. Vexo then rejects calls signed with the old token.
+Vexo doesn't check when a signed call was sent, so anyone with a copy of a signed call can send it again. Vexo ignores a repeated `track` call for 5 days; after that, it stores and counts the call again. A repeated `identify` call sets that call's traits again, which can replace newer values. Keep the token secret. If the token or a copy of a signed call might have leaked, regenerate the token. Vexo then rejects calls signed with the old token.
 
 ## Troubleshooting
 
