@@ -754,7 +754,7 @@ public class Checkout(VexoClient vexo)
 A serverless function or an edge isolate has no long-lived process. The platform can freeze or stop it as soon as it returns a response, so the SDK's interval timer and exit hook might never run. Send the queue in every request, in one of two ways:
 
 - **The platform has `waitUntil()`** (Cloudflare Workers, Supabase Edge Functions, and Vercel Functions): create the Node.js client with `flushInterval: 0`, which turns off the interval timer, and hand `vexo.flush()` to `waitUntil()` (on Cloudflare Workers, `vexo.shutdown()`; see [Cloudflare Workers](#cloudflare-workers)). The platform keeps the function alive until the events are sent, without delaying the response.
-- **The platform has no `waitUntil()`** (AWS Lambda, Google Cloud Functions, Azure Functions, and Cloud Run with request-based billing): flush before you return. The flush runs on the request's time, so keep `maxRetries` and `timeout` small enough to fit your function's timeout. A `Retry-After` header can add up to 60 seconds to each retry. The interval timer doesn't run while the platform freezes the function, so you can turn it off with a `flushInterval` of `0` (a negative `FlushInterval` in Go), as the Node.js example does.
+- **The platform has no `waitUntil()`** (AWS Lambda, Google Cloud Functions, Azure Functions, and Cloud Run with request-based billing): flush before you return. The flush runs on the request's time, so keep `maxRetries` and `timeout` small enough to fit your function's timeout. A `Retry-After` header can add up to 60 seconds to each retry. The interval timer doesn't run while the platform freezes the function, so you can turn it off with a `flushInterval` of `0` (a negative `FlushInterval` in Go), as the [AWS Lambda](#aws-lambda) Node.js example does.
 
 Create the client once, outside the handler, so that warm invocations reuse it, except on Cloudflare Workers. Don't shut the client down in a handler that the next invocation reuses: the client stops accepting messages after shutdown.
 
@@ -843,7 +843,7 @@ def handler(event, context):
     return {"statusCode": 200}
 ```
 
-With these values, a flush usually takes up to about 7 seconds: a 3-second request, a wait of up to 1 second, and a 3-second retry. A `429` or `5xx` response with a `Retry-After` header can stretch the wait to 60 seconds, so a flush can take up to 66 seconds. Set the function timeout above 66 seconds, or set `maxRetries: 0` (`max_retries=0` in Python) so that a flush makes one attempt and never waits to retry.
+With these values, a flush usually takes up to about 7 seconds for each batch of up to `flushAt` messages: a 3-second request, a wait of up to 1 second, and a 3-second retry. A `429` or `5xx` response with a `Retry-After` header can stretch the wait to 60 seconds, so a batch can take up to 66 seconds. To avoid long waits, set `maxRetries: 0` (`max_retries=0` in Python): a flush then makes one attempt for each batch, which takes up to `timeout` (3 seconds here). Either way, set the function timeout above the flush time plus your handler's own run time.
 
 The same pattern works on Google Cloud Functions and Azure Functions. For the other languages, see [PHP with Bref](#bref-and-other-serverless-platforms), [Ruby](#aws-lambda-ruby), [Go](#aws-lambda-go), [Java](#aws-lambda-java), and [.NET](#azure-functions).
 
@@ -863,6 +863,6 @@ Either way, Cloud Run sends `SIGTERM` and waits 10 seconds before it stops an in
   signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
   ```
 
-- **Go:** the [Go](#go) example's 8-second context already fits.
+- **Go:** the signal-handling example in [Go](#go) already fits: its 8-second context covers both the server's shutdown and the client's.
 
 export default ({ children }) => <DocLayout current="server-side-capture" previous={{href: '/web-guide/web-features/custom-events', label: 'Custom Events'}} next={{href: '/integrations/revenue-analytics', label: 'Revenue analytics'}}>{children}</DocLayout>
