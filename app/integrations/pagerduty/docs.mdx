@@ -32,6 +32,5 @@ Vexo sends the alert by email, Slack, Microsoft Teams, and webhooks too. PagerDu
 | **Save** says to paste the 32-character integration key | Copy the **Integration Key** of an **Events API V2** integration. A user API key or a service ID doesn't work. |
 | **Send test incident** says PagerDuty refused the routing key | The integration was deleted or the key was copied incorrectly. Copy the key again from the service's **Integrations** tab. |
 | An incident stays open after you disconnect PagerDuty or replace the key | Vexo stops sending to a key that you removed, including resolves. Resolve the incident in PagerDuty. |
-| Incidents stopped resolving after PagerDuty was turned off for your account | Vexo keeps each resolve until PagerDuty is on again, and then sends it at the next hourly check. |
 
 export default ({ children }) => <DocLayout current="pagerduty" previous={{href: '/integrations/attribution', label: 'Install attribution'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
