@@ -10,13 +10,14 @@ Segment as a source is included on every plan. Vexo counts these events toward y
 
 ## Connect Segment
 
-1. In Vexo, open the app's **Settings**, go to **Segment as a source**, and click **Generate token**. Copy the webhook URL and the token. Vexo shows the token only once.
+1. In Vexo, open **App Settings**, go to **Segment as a source**, and click **Generate token**. Copy the webhook URL and the token. Vexo shows the token only once.
 2. In Segment, add the **Webhooks (Actions)** destination to the source whose events you want in Vexo. See [Segment's Webhooks (Actions) guide](https://www.twilio.com/docs/segment/connections/destinations/catalog/actions-webhook).
-3. In the destination's settings, paste the token in **Shared Secret**, and leave **Enable Batching?** off. Segment signs only the first event of a batch, so Vexo refuses batched requests.
+3. In the destination's settings, paste the token in **Shared Secret**.
 4. Add a **Send** mapping that matches **Track** and **Identify** events, with:
    - **URL:** the webhook URL from step 1, such as `https://api.vexo.co/inbound/segment/YOUR_APP_ID`
    - **Method:** `POST`
    - **Data:** the whole event, which is the default
+   - **Enable Batching:** off. Segment signs only the first event of a batch, so Vexo refuses batched requests.
 5. Turn on the destination.
 
 To check the connection, send a `track` call from Segment, then look for its event in **Custom Events**.
@@ -32,19 +33,19 @@ To check the connection, send a `track` call from Segment, then look for its eve
 - **People.** Vexo names the person with the call's `userId`, or with its `anonymousId` before the user is known. Use the same ID in Segment that you pass to `identifyDevice()` in your app, so Segment's events join the same person as the app's sessions. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
 - **Retries.** Segment retries a call that didn't reach Vexo. Vexo stores each `messageId` once within 5 days, so a retried call isn't counted twice. When Vexo can't store a call for a temporary reason, it answers `503` so Segment retries it.
 - **Limits.** The same limits as SDK events apply: an app over its events cap, or an account over its event limit, gets `406`, and Segment doesn't retry it. See [Usage and Limits](/settings/usage-limits). A call over 1 MB gets `413`.
-- **No loops.** If you also forward Vexo's custom events to Segment, Vexo recognizes the events that it sent and doesn't store them again.
+- **No loops.** If you also forward Vexo's custom events to Segment, Vexo recognizes the events that it sent and doesn't store them again: it skips any call whose `anonymousId` is a Vexo device ID. Don't set Segment's `anonymousId` to a Vexo device ID.
 
 ## Security
 
-Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the secret encrypted and rejects any call without a valid signature with `401`. To replace the secret, click **Regenerate token** and paste the new token in Segment. The old token stops working at once.
+Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the secret encrypted and rejects any call without a valid signature with `401`. To replace the secret, click **Regenerate token** and paste the new token in Segment right away. The old token stops working at once, and Segment doesn't retry the calls that Vexo rejects with `401` in between, so those events are lost.
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or batching is on. Paste the token again, or regenerate it, and turn off **Enable Batching?**. |
+| Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or batching is on. Paste the token again, or regenerate it, and turn off **Enable Batching** in the mapping. |
 | Segment shows status `400` | The request body isn't one JSON event. Set **Data** to the whole event and turn off batching. |
 | Segment shows status `406` | The app reached its events cap, or your account reached its event limit. |
-| Deliveries succeed, but an event is missing | Only `track` and `identify` calls are stored, and a call needs a `userId` or an `anonymousId`. |
+| Deliveries succeed, but an event is missing | Vexo stores only `track` and `identify` calls, and a call needs a `userId` or an `anonymousId`. |
 
 export default ({ children }) => <DocLayout current="segment-source" previous={{href: '/integrations/pagerduty', label: 'PagerDuty'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
