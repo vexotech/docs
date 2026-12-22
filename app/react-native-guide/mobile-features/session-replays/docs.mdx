@@ -1,0 +1,114 @@
+import { DocLayout, DocImage } from '../../../../components';
+
+# Session replay for React Native and Expo
+
+Vexo records session replays of React Native and Expo apps on iOS and Android with the `vexo-analytics` SDK. Session replay is on by default: once `vexo()` runs, the Vexo SDK records the screen on the device, blurs every frame before it's encoded, and uploads the replay. You watch it in **Session Replays**, lined up with the session's screens, taps, errors, network requests, and console messages.
+
+This page covers what you set up in your app and what you can change in your app's settings. For a tour of what Vexo session replays show, see [Session replays](https://www.vexo.co/session-replays). For websites, see [Web session replays](/web-guide/web-features/session-replays).
+
+<DocImage src="/docs/mobile-session-replays.png" width="1018" height="392" size="large" />
+
+## What do you need to record replays?
+
+- `vexo-analytics` installed and `vexo()` called with your API key. See the [Quickstart](/get-started/quick-start#react-native).
+- On Expo, a [development build](https://docs.expo.dev/development/introduction/) or an EAS Build. The Vexo SDK has custom native code, so it doesn't run in Expo Go. No config plugin is required.
+- On Expo SDK 58, `vexo-analytics` 1.14.0 or later. See [Upgrading to Expo SDK 58](/react-native-guide/expo-sdk-58).
+
+There's no separate session replay setup. The same `vexo()` call that tracks screens and taps records replays:
+
+```javascript
+import { vexo } from 'vexo-analytics';
+
+vexo('YOUR_API_KEY');
+```
+
+After you add `vexo-analytics`, rebuild the app. A JavaScript reload or an over-the-air update doesn't add the native code that records replays.
+
+## How do you ask for consent before recording?
+
+[App Review Guideline 2.5.14](https://developer.apple.com/app-store/review/guidelines/#software-requirements) requires apps that record user activity to get explicit consent and show a clear visual indication that recording is taking place. The Vexo SDK gives you the switches, and you build the consent screen and the indicator:
+
+- **Start after consent:** call `vexo()` only once the user agrees. The Vexo SDK records and sends nothing before `vexo()` runs.
+- **Wait for consent at startup:** with `vexo-analytics` 1.15.0 or later, call `vexo('YOUR_API_KEY', { requireConsent: true })` at startup and `grantConsent()` when the user agrees. The Vexo SDK doesn't persist consent, so call `grantConsent()` on each launch once your own consent record says yes.
+- **Withdraw consent:** `disableTracking()` stops event collection and session recording, and the choice persists across launches.
+
+For the full consent flow and the store forms, see [App Store & Play Compliance](/react-native-guide/store-compliance#app-review-2514-session-replay-needs-consent).
+
+## How do you choose which sessions record a replay?
+
+Four controls decide whether a session keeps a replay. Each one can only turn recording down:
+
+| Control | Where | What it does |
+| --- | --- | --- |
+| `sessionReplay: false` | `vexo()` options | This device never records replays. Events, screens, taps, and crashes are still tracked. |
+| `sessionReplaySampleRate` | `vexo()` options | A number from 0 to 1: the share of sessions that record a replay, decided once per session on the device. `0.1` records about 10% of sessions. |
+| **Enable session replays** | App **Settings** → **Mobile Tracking** | When cleared, no device records replays. |
+| **Replay triggers** | App **Settings** → **Mobile Tracking** | With `vexo-analytics` 1.16.0 or later, keeps a replay only when an error or crash happens, a custom event you name is sent, or a screen you name is visited. The device deletes the other replays before they're uploaded. |
+
+For example, to record replays for about a quarter of sessions:
+
+```javascript
+vexo('YOUR_API_KEY', { sessionReplaySampleRate: 0.25 });
+```
+
+Replays that the device never records, or deletes because no trigger fired, aren't uploaded and don't count toward your replay allowance. For how triggers decide, see [Replay triggers](/react-native-guide/mobile-settings#replay-triggers).
+
+## How does Vexo protect private data in replays?
+
+- **Blur:** **Blur session replays** blurs every frame on the device before it's uploaded. It's on by default, in your app's **Settings** under **Mobile Tracking**.
+- **No per-view masking yet:** `vexo-analytics` ships `<VexoMask>` and `<VexoUnmask>`, but no published release redacts individual views; they render like a plain `View`. Keep blur on if your app shows sensitive content.
+- **Wi-Fi only uploads:** **Send replays only on wifi** makes devices upload replays only over Wi-Fi.
+
+## How long are replays, and how large?
+
+- **Length:** on the free plan, replays record for up to 5 minutes. On a paid plan, you set a minimum from 0 seconds to 2 minutes (5 seconds by default) and a maximum from 1 to 15 minutes (15 minutes by default). Replays shorter than the minimum aren't uploaded. See [Replay length](/react-native-guide/mobile-settings#replay-length).
+- **Size:** replay files average around 200 KB per minute.
+- **Allowance:** replays count toward your plan's monthly replay allowance. See [Usage and Limits](/settings/usage-limits).
+
+## How do you find a replay?
+
+Open **Session Replays** in your app. Besides the list filters, you can search by sequence, save views, and collect replays in playlists.
+
+### Find replays by sequence
+
+Single filters find sessions with an event. A sequence finds sessions where events happened in order, such as "viewed Cart, then tapped Checkout, then hit a payment error."
+
+1. In **Session Replays**, select **Sequence**.
+2. Add 2 to 5 steps. Each step is one of these:
+   - **Screen**: the user viewed a screen. Use `*` as a wildcard, for example `Product/*`.
+   - **Tap on screen**: the user tapped on a screen.
+   - **Custom Event**: your app tracked a custom event. You can match its properties, as in funnels.
+   - **Error**: the session had an error from an error group.
+3. Set **Within**: the most time between the first and last step, from 1 minute to 1 day.
+4. Select **Apply**.
+
+The list shows replays of sessions that did every step in order, with other events allowed in between. A sequence search covers at most 31 days of replays; pick a shorter date range if the list asks for one. To remove the sequence, open it and select **Clear**.
+
+### Saved views
+
+A saved view keeps the replay list's filters and sequence under a name, so you and your team can run the same search again.
+
+- To save one, select **Saved views**, enter a name, and select **Save**.
+- To use one, select **Saved views**, then the view's name. The view applies its filters to the date range you're looking at; it doesn't save a date range.
+- To delete one, select the trash icon next to it.
+
+Everyone on the app sees its saved views. Saving or deleting one needs write access to the app. An app can have up to 50 saved views.
+
+### Playlists
+
+A playlist collects replays to watch later or review with your team.
+
+- To add a replay, open it and select **Add to playlist**. Choose a playlist, or enter a name and select **Create and add**.
+- To watch a playlist, select **Playlists** in **Session Replays**, then the playlist's name. Its replays show in the order you added them; select **All replays** to go back.
+- To take a replay out, select **Remove** on its row. To delete a playlist, select the trash icon next to it in **Playlists**.
+
+Everyone on the app sees its playlists, and you can share a playlist's link with your team. Changing a playlist needs write access to the app. An app can have up to 50 playlists of up to 100 replays each. When a replay expires under your [data retention](/settings/data-retention) settings, it leaves its playlists.
+
+## Related
+
+- [Heatmaps](/react-native-guide/mobile-features/session-replays-heatmaps): tap heatmaps by screen, app version, and device model.
+- [Console Logs](/react-native-guide/mobile-features/console-logs): the console messages in the replay's **Console** tab.
+- [In-app surveys](/react-native-guide/mobile-features/surveys): survey answers next to the replay they came from.
+- [Mobile settings](/react-native-guide/mobile-settings): every replay setting in one place.
+
+export default ({ children }) => <DocLayout current="session-replays" previous={{href: '/react-native-guide/mobile-features/release-health', label: 'Release Health'}} next={{href: '/react-native-guide/mobile-features/session-replays-heatmaps', label: 'Heatmaps'}}>{children}</DocLayout>

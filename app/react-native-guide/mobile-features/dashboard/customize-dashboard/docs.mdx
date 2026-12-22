@@ -4,7 +4,9 @@ import Link from 'next/link'
 
 # Customize your dashboard
 
-<Warning message={(<div>The free plan includes up to <b>3 custom widgets</b>. This limit is tied to your monthly event volume — accounts under 250K events/month get the free limit of 3 — not to a specific plan name.</div>)} />
+<Warning message={(<div>The free plan includes up to <b>3 custom widgets</b> across your apps. Paid plans include unlimited widgets.</div>)} />
+
+To compare plans, see [Vexo pricing](https://www.vexo.co/pricing).
 
 ### How it works
 
@@ -37,5 +39,17 @@ you can add any number of filters based on your custom event properties.
 Once you completed filling in the form, hit submit and your widget will be automatically added to your dashboard.
 We'll gather all the data necessary and show the daily custom event usage for any period of time selected, even periods
 before the custom widget was ever added to your dashboard!
+
+### Open a dashboard from the sidebar
+
+Each custom dashboard has its own page, with only that dashboard's widgets. To open one, click its name under
+**Dashboards** in the sidebar. Your date range and other filters stay the same. To switch to another dashboard, or to
+add, rename, share, or delete one, use the picker and the buttons at the top of the page. The grid or list layout you
+pick stays the same from one dashboard to the next.
+
+On a narrow screen, the sidebar shows one **Dashboards** icon, which opens your first dashboard.
+
+Besides insights, a dashboard can hold [funnels](/react-native-guide/mobile-features/dashboard/funnels) and an
+[engagement matrix](/react-native-guide/mobile-features/dashboard/engagement-matrix).
 
 export default ({ children }) => <DocLayout current="customize-dashboard" previous={{href: '/react-native-guide/mobile-features/dashboard/retention', label: 'Retention'}} next={{href: '/react-native-guide/mobile-features/dashboard/funnels', label: 'Funnels'}}>{children}</DocLayout>
