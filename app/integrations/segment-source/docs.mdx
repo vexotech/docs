@@ -44,7 +44,7 @@ Segment signs each call with the shared secret: the `X-Signature` header is the 
 | Problem | Fix |
 | --- | --- |
 | Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or batching is on. Paste the token again, or regenerate it, and turn off **Enable Batching** in the mapping. |
-| Segment shows status `400` | The request body isn't one JSON event. Set **Data** to the whole event and turn off batching. |
+| Segment shows status `400` | The request body isn't one JSON event. Set **Data** in the **Send** mapping to the whole event. |
 | Segment shows status `406` | The app reached its events cap, or your account reached its event limit. |
 | Deliveries succeed, but an event is missing | Vexo stores only `track` and `identify` calls, and a call needs a `userId` or an `anonymousId`. |
 
