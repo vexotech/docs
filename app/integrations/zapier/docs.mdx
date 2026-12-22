@@ -36,9 +36,15 @@ To run the Zap for some events only, add a **Filter by Zapier** step on **Name**
 
 ## Start a Zap from alerts
 
-Follow steps 1 to 3, but set **Delivers** to **Alerts (threshold & anomaly)**. Each alert that fires starts the Zap once, with the fields of the [alert webhook](/settings/app-settings/alerts#how-vexo-sends-alerts), such as `alertType`, `label`, `appName`, `value`, and `threshold`. **Test trigger** finds a request only after an alert fires, so build the Zap's actions from the fields in the alert webhook example, and test it when the next alert fires.
+Follow steps 1 to 3, but set **Delivers** to **Alerts (threshold & anomaly)**. Each alert that fires starts the Zap once, with the fields of the [alert webhook](/settings/app-settings/alerts#how-vexo-sends-alerts), such as `alertType`, `label`, `appName`, `value`, and `threshold`. Zapier maps only the fields of a request it caught. To set up the Zap before an alert fires, send it the alert webhook example yourself, and then click **Test trigger**:
 
-The **Webhook** section delivers either custom events or alerts. To get both, set it to alerts, and send custom events to a second Zap from **Data export & API**, under **Outbound webhooks**.
+```bash
+curl -X POST 'YOUR_ZAPIER_URL' \
+  -H 'Content-Type: application/json' \
+  -d '{ "event": "alert", "alertType": "ERROR_SPIKE", "label": "Error spike", "appId": "...", "appName": "My App", "unit": "errors", "triggeredAt": "2026-11-07T14:00:00Z", "value": 612, "threshold": 500 }'
+```
+
+The **Webhook** section delivers either custom events or alerts, not both.
 
 ## Security
 
