@@ -54,7 +54,7 @@ Each request that your app makes for [feature flags](/react-native-guide/mobile-
 
 {/* Restates the meter prices in vexo-api ops/stripe/stripe_usage_meters.py and ExportRowsMeter.TIERS, the ai_credits.* properties in vexo-api application.properties, and the price book in vexo-web src/_utils/pricing.ts (vexotech/vexo-web#591); change them together. */}
 
-Some features are metered too. Each one has a free amount every month. If you add billing, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. Without billing, data exports aren't available, AI features stop when the month's free credits run out, and Vexo stops showing surveys when the billing period's free survey responses are used up. AI credits reset on the first day of each calendar month (UTC), and credits past the free amount are billed on the invoice for the billing period in which you use them. All other usage resets at the start of each billing period.
+Some features are metered too. Each one has a free amount every month. If you add billing, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. Without billing, data exports and AI issue discovery aren't available, other AI features stop when the month's free credits run out, and Vexo stops showing surveys when the billing period's free survey responses are used up. AI credits reset on the first day of each calendar month (UTC), and credits past the free amount are billed on the invoice for the billing period in which you use them. All other usage resets at the start of each billing period.
 
 The following table lists the free amount and price for each metered feature:
 
@@ -67,7 +67,7 @@ The following table lists the free amount and price for each metered feature:
 
 Export rows are graduated like events: each rate applies only to the rows that fall inside its band. For example, at 60 million export rows in a billing period, the first 10 million are free, the next 40 million are billed at $5 per million, and the last 10 million at $2 per million: $220 for the period.
 
-Session summaries, questions through the [MCP server](/settings/mcp-server), and Ask Vexo questions each have a free allowance, listed on the [Billing](/settings/billing) page. Past its allowance, a summary uses 3 AI credits, and a question uses 1. AI issue discovery, which needs billing, uses 10 credits for each app each week. The free credits each month pay for these first.
+Session summaries, questions through the [MCP server](/settings/mcp-server), and Ask Vexo questions each have a free allowance, listed in [AI credits](/settings/billing#what-are-ai-credits). Past its allowance, a summary uses 3 AI credits, and a question uses 1. AI issue discovery, which needs billing, uses 10 credits for each app each week. The free credits each month pay for these first.
 
 ### Plans and the Business package
 
@@ -78,7 +78,7 @@ Session summaries, questions through the [MCP server](/settings/mcp-server), and
 
 ### Example bill
 
-The following example shows what a mid-size app on Premium with the monthly Business package pays for one billing period that starts on the first day of the month:
+The following example shows what an account with one mid-size app on Premium and the monthly Business package pays for one billing period that starts on the first day of the month:
 
 | Item | Billed |
 | --- | --- |
@@ -92,7 +92,7 @@ The following example shows what a mid-size app on Premium with the monthly Busi
 | Business package, billed monthly | $299.00 |
 | **Total for the period** | **$539.70** |
 
-Amounts are before discounts and tax. The usage and seat lines are on your plan's monthly invoice. The Business package is billed in advance, on its own invoice. Without the Business package, the same app pays $240.70.
+Amounts are before discounts and tax. The usage and seat lines are on your plan's monthly invoice. The Business package is billed in advance, on its own invoice. Without the Business package, the same account pays $240.70.
 
 ### Enabling billing
 

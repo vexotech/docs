@@ -103,7 +103,7 @@ test('the example bill lines add up to its total', () => {
 test('the example bill without the Business package is the total less the Business line, at the Business price', () => {
   const { bill, total, lines } = exampleBill();
   const business = lines.find((row) => row.label.startsWith('Business package'));
-  const without = bill.match(/Without the Business package, the same app pays (\$[\d,.]+)\./);
+  const without = bill.match(/Without the Business package, the same account pays (\$[\d,.]+)\./);
   assert.ok(business && without, 'the Business line or the without-Business sentence is missing');
   assert.equal(cents(without[1]), total!.cents - business.cents);
   const [, monthly, annualMonthly, annual] = must(page.match(
