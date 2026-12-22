@@ -10,6 +10,7 @@ Having custom events in your app specifically attached to your business is a gre
 Custom events in vexo are any events that you want to track outside of generic app behavior,
 like for example that you just sold an entire cart of items for your e-commerce at $259.
 It will later get understood by Vexo by analyzing the context of your app while the event was happening, without you having to do anything.
+For example events by industry, such as e-commerce, SaaS, and gaming, see [custom event tracking](https://www.vexo.co/custom-events).
 
 This involves contextual understanding, being that this events happen in one of your screens, for a specific version of your app, on a device with different specs
 and so on. In our previous example, we'll contextualize the data understanding that 40% of your users that are buying are android users,
@@ -56,4 +57,4 @@ export function CheckoutButton({ items, price }) {
 
 Custom events in Vexo are fully connected to your users and session replays. When viewing any event, you can see which users triggered it, identify your power users, and jump directly to the session replay to watch exactly what happened. Filter by user, toggle "With Recording" to find events with replays attached, and go from event to insight in just a few clicks.
 
-export default ({ children }) => <DocLayout current="custom-events" previous={{href: '/react-native-guide/mobile-features/console-logs', label: 'Console Logs'}} next={{href: '/react-native-guide/mobile-features/ask-vexo', label: 'Ask Vexo and AI Summaries'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="custom-events" previous={{href: '/react-native-guide/mobile-features/console-logs', label: 'Console Logs'}} next={{href: '/react-native-guide/mobile-features/surveys', label: 'In-App Surveys'}}>{children}</DocLayout>
