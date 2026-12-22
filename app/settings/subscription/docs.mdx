@@ -54,39 +54,39 @@ Each request that your app makes for [feature flags](/react-native-guide/mobile-
 
 {/* Restates the meter prices in vexo-api ops/stripe/stripe_usage_meters.py and ExportRowsMeter.TIERS, the ai_credits.* properties in vexo-api application.properties, and the price book in vexo-web src/_utils/pricing.ts (vexotech/vexo-web#591); change them together. */}
 
-Some features are metered too. Each one has a free amount every month. If billing is enabled, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. AI credits start again on the 1st of each calendar month (UTC); the others start again with your billing period.
+Some features are metered too. Each one has a free amount every month. If billing is enabled, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. AI credits start again on the 1st of each calendar month (UTC), and credits past the free 500 are billed on the invoice for the billing period in which you use them. The others start again with your billing period.
 
 | Usage | Free each month | Then |
 | --- | --- | --- |
-| AI credits | 500 | $0.01 a credit |
+| AI credits | 500 | $0.01 per credit |
 | Export rows | 10 million | $5 per million from 10 million to 50 million, then $2 per million |
 | [Feature flag requests](#feature-flag-requests) | 1 million | $20 per million |
-| Survey responses | 1,500 | $0.03 a response |
+| Survey responses | 1,500 | $0.03 per response |
 
 Export rows are graduated like events: each rate applies only to the rows that fall inside its band. For example, at **60 million export rows** in a billing period, the first 10 million are free, the next 40 million are billed at $5 per million, and the last 10 million at $2 per million: **$220** for the period.
 
-Each AI feature has its own free limit. Past it, a session summary uses 3 AI credits, and a question through the [MCP server](/settings/mcp-server) or to Ask Vexo uses 1. AI issue discovery has no free limit and uses 10 credits for each app each week. The free 500 credits each month pay for these first.
+Session summaries, questions through the [MCP server](/settings/mcp-server), and Ask Vexo questions each have a free limit, such as 20 summaries a day for each user. Past its limit, a summary uses 3 AI credits, and a question uses 1. AI issue discovery uses 10 credits for each app each week. The free 500 credits each month pay for these first.
 
 ### Plans and the Business package
 
 - **Free:** 500,000 events and 1,000 session replays a month, with no card required.
 - **Premium (pay-as-you-go):** add billing, and pay for usage past the free amounts at the rates on this page.
 - **Business package:** an add-on to any paid plan, for $299 a month, or $249 a month billed annually ($2,988 a year), on top of your usage. It adds single sign-on, custom roles, the team audit log, and a 99.5% uptime SLA. See [Business package](/settings/business).
-- **Enterprise:** includes the Business package and adds SIEM export of the team audit log. To get Enterprise, email hello@vexo.co.
+- **Enterprise:** includes the Business package and adds SIEM export of the team audit log. To get Enterprise, email [hello@vexo.co](mailto:hello@vexo.co).
 
 ### Example bill
 
-A mid-size app on Premium with the monthly Business package, for one month:
+A mid-size app on Premium with the monthly Business package, for a billing period that starts on the 1st:
 
 | Usage | Billed |
 | --- | --- |
 | 5 million events (4.5 million past the free 500,000, at $30 per million) | $135.00 |
 | 3,000 session replays (2,000 past the included 1,000, at $3 per 1,000) | $6.00 |
-| 5 seats (3 past the included 2, at $4.90 a seat) | $14.70 |
-| 2,000 AI credits (1,500 past the free 500, at $0.01 a credit) | $15.00 |
+| 5 seats (3 past the included 2, at $4.90 per seat) | $14.70 |
+| 2,000 AI credits (1,500 past the free 500, at $0.01 per credit) | $15.00 |
 | 2 million export rows (within the free 10 million) | $0.00 |
 | 3 million feature flag requests (2 million past the free 1 million, at $20 per million) | $40.00 |
-| 2,500 survey responses (1,000 past the free 1,500, at $0.03 a response) | $30.00 |
+| 2,500 survey responses (1,000 past the free 1,500, at $0.03 per response) | $30.00 |
 | Business package, billed monthly | $299.00 |
 | **Total** | **$539.70** |
 
