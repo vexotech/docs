@@ -65,7 +65,7 @@ disableTracking();
 
 ### Masking
 
-With `vexo-analytics` X.Y.Z or later, the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked. Other text and web views aren't masked by default. Wrap other sensitive views in `<VexoMask>`. A `<VexoUnmask>` inside it stays visible:
+With `vexo-analytics` X.Y.Z or later, the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked, even inside `<VexoUnmask>`. Other text and web views aren't masked by default. Wrap other sensitive views in `<VexoMask>`. A `<VexoUnmask>` opts its content back out, both from an enclosing `<VexoMask>` and from the defaults:
 
 ```jsx
 import { Text } from 'react-native';
@@ -97,8 +97,8 @@ To check masking before you turn off blur in your production app, do the followi
 1. Create a separate Vexo app.
 2. In that app's **Settings**, under **Mobile Tracking**, clear **Blur session replays**.
 3. In a development build, pass that app's API key to `vexo()`.
-4. Record each screen that shows sensitive content.
-5. In each replay, confirm that a solid block covers the sensitive content.
+4. In the development build, open each screen that shows sensitive content. Don't set `sessionReplay: false` or a `sessionReplaySampleRate` below 1 in this build, so that every session is recorded.
+5. In the separate app's session replays, open each replay and confirm that a solid block covers the sensitive content.
 
 For the full list of what masking doesn't cover, see the [`vexo-analytics` README on npm](https://www.npmjs.com/package/vexo-analytics#masking).
 
