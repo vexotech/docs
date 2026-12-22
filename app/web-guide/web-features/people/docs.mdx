@@ -1,6 +1,6 @@
 import { DocLayout, DocImage } from '../../../../components';
 
-## People
+# People
 
 The **People** feature brings together every detail about your website visitors in one place. Whether you’re analyzing your **Web traffic** alone or together with **React Native**, People provides a complete and unified view of your users — automatically, out of the box.
 
@@ -22,6 +22,8 @@ When you click on a user, you’ll open a detailed profile view that connects ev
 
 This lets you connect what happened (event), when it happened (session), and how it looked (replay).
 
+To erase a person's data, for example for a GDPR or CCPA request, click **Erase user data** on their page. See [Erase a person's data](/settings/data-retention#erase-a-persons-data).
+
 ## Usage 
 
 If you want to associate a user with a specific session or device, you can optionally identify them:
@@ -30,4 +32,4 @@ If you want to associate a user with a specific session or device, you can optio
 globalThis.vexo?.identifyDevice('user@example.com');
 ```
 
-export default ({ children }) => <DocLayout current="web-people" previous={{href: '/web-guide/web-features/dashboard/funnels', label: 'Funnels'}} next={{href: '/web-guide/web-features/session-replays', label: 'Session Replays'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="web-people" previous={{href: '/web-guide/web-features/dashboard/funnels', label: 'Funnels'}} next={{href: '/web-guide/web-features/locations', label: 'Locations'}}>{children}</DocLayout>
