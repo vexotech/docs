@@ -48,7 +48,7 @@ The app has one **Webhook** section, and it delivers either custom events or ale
 
 ## Security
 
-A Catch Hook can't check Vexo's `X-Vexo-API-Token` header or signature, so treat the Zapier webhook URL as a secret: anyone who has it can start the Zap. If it leaks, create a new Catch Hook trigger, and paste its URL in Vexo.
+A Catch Hook can't check Vexo's `X-Vexo-API-Token` header or signature, so treat the Zapier webhook URL as a secret: anyone who has it can start the Zap. If it leaks, create a Zap with a new **Catch Hook** trigger, paste its URL in Vexo, and then turn off or delete the old Zap so that its URL stops working.
 
 ## Troubleshooting
 
