@@ -2,7 +2,7 @@ import { DocLayout } from '../../../components';
 
 # Segment as a source
 
-Send the events that you already collect with Segment to Vexo. You add a Webhooks destination in your own Segment workspace. It sends each `track` call to Vexo as a custom event and each `identify` call as person traits. You can then use them in funnels, retention, and filters next to the data that Vexo records. Vexo never asks for access to your Segment workspace.
+Send the events that you already collect with Segment to Vexo. You add a Webhooks (Actions) destination in your own Segment workspace. It sends each `track` call to Vexo as a custom event and each `identify` call as person traits. You can then use them in funnels, retention, and filters next to the data that Vexo records. Vexo never asks for access to your Segment workspace.
 
 This integration is the reverse of the [Segment integration](/settings/app-settings/integrations#segment) in **App settings**, which forwards Vexo's custom events to Segment.
 
@@ -41,12 +41,13 @@ To check an `identify` call, open the person with the call's `userId` (or its `a
 
 Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the token encrypted and rejects any call without a valid signature with `401`.
 
-When you regenerate the token, the old token stops working right away. Segment doesn't retry the calls that Vexo rejects with `401`, so you lose the events that Segment sends until you paste the new token. To keep that gap short, open the destination's settings in Segment before you start.
+When you regenerate the token, the old token stops working right away. Segment doesn't retry the calls that Vexo rejects with `401`, so you lose the events that Segment sends until you paste the new token. To keep that gap short, open Segment first.
 
 To replace the token:
 
-1. In the app's **App settings** > **Segment as a source**, click **Regenerate token**, and copy the new token.
-2. In Segment, paste the new token in **Shared Secret**, and save the settings.
+1. In Segment, open the destination's settings.
+2. In Vexo, in the app's **App settings** > **Segment as a source**, click **Regenerate token**, and copy the new token.
+3. In Segment, paste the new token in **Shared Secret**, and save the settings.
 
 Vexo doesn't check when a signed call was sent, so anyone with a copy of a signed call can send it again. Vexo ignores a repeated `track` call for 5 days; after that, it stores and counts the call again. A repeated `identify` call sets that call's traits again, which can replace newer values. Keep the token secret. If the token or a copy of a signed call might have leaked, regenerate the token. Vexo then rejects calls signed with the old token.
 
