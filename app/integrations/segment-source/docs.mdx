@@ -4,7 +4,7 @@ import { DocLayout } from '../../../components';
 
 Send the events that you already collect with Segment to Vexo. You add a Webhooks (Actions) destination in your own Segment workspace. It sends each `track` call to Vexo as a custom event and each `identify` call as person traits. You can then use them in funnels, retention, and filters next to the data that Vexo records. Vexo never asks for access to your Segment workspace.
 
-This integration is the reverse of the [Segment integration](/settings/app-settings/integrations#segment) in **App settings**, which forwards Vexo's custom events to Segment.
+This integration is the reverse of the [Segment integration](/settings/app-settings/integrations#segment), which forwards Vexo's custom events to Segment.
 
 Segment as a source is included on every plan. Each `track` call that Vexo stores counts as one event toward your plan, the same as an SDK event. `identify` calls don't count.
 
@@ -34,7 +34,7 @@ To check an `identify` call, open the person with the call's `userId` (or its `a
 
 - **People.** Vexo records each call under its `userId`, or under its `anonymousId` if it has no `userId`. Vexo doesn't join an `anonymousId` to a `userId` later. To show Segment's events on the same person as the app's sessions, use the same `userId` in Segment that you pass to `identifyDevice()` in your app. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
 - **Retries.** Segment retries a call that fails or gets a `5xx` response. For 5 days, Vexo ignores a `track` call whose `messageId` it already stored, so a retried `track` call isn't counted twice. Segment gives every call a `messageId`; Vexo doesn't store a `track` call without one. When Vexo can't store a call for a temporary reason, it responds with `503` so that Segment retries it.
-- **Limits.** The limits for SDK events apply. When the app is over its events cap, or the account is over its event limit, Vexo responds with `406`, and Segment doesn't retry the call. See [Usage and Limits](/settings/usage-limits). Vexo responds with `413` to a call over 1 MB.
+- **Limits.** The limits for SDK events apply. When the app is over its events cap, or the account is over its event limit, Vexo responds to `track` and `identify` calls with `406`, and Segment doesn't retry the call. See [Usage and Limits](/settings/usage-limits). Vexo responds with `413` to a call over 1 MB.
 - **No loops.** Vexo skips any call whose `anonymousId` is the device ID of a device in one of your Vexo apps, so the events that Vexo forwarded to Segment don't come back. The **Server** devices that Vexo creates for Segment calls have IDs of their own, so later calls from the same Segment user are still stored. Vexo also doesn't forward the events that it received from Segment. Don't set Segment's `anonymousId` to a Vexo device ID.
 
 ## Security
@@ -55,7 +55,7 @@ Vexo doesn't check when a signed call was sent, so anyone with a copy of a signe
 
 | Problem | Fix |
 | --- | --- |
-| Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or **Enable Batching** is on. Turn off **Enable Batching** in the **Send** mapping. If calls still fail, regenerate the token and paste the new one in **Shared Secret**. |
+| Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or **Enable Batching** is on. Turn off **Enable Batching** in the **Send** mapping. If calls still fail, regenerate the token and paste the new one in **Shared Secret**. Segment doesn't retry calls that failed with `401`, so you lose the events that Segment sent before the fix. |
 | Segment shows no deliveries | In the destination's **Mappings** table, make sure that the **Send** mapping's **Enabled** toggle is on, and that the destination is turned on. |
 | Segment shows status `400` | The request body isn't one JSON event. Set **Data** in the **Send** mapping to the whole event. |
 | Segment shows status `406` | The app reached its events cap, or your account reached its event limit. Segment doesn't retry these calls, so you lose those events. Raise the cap or your limit; see [Usage and Limits](/settings/usage-limits). |
