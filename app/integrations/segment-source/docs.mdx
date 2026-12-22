@@ -10,7 +10,7 @@ Segment as a source is included on every plan. Each `track` call that Vexo store
 
 ## Connect Segment
 
-1. In Vexo, open the app's **App settings**, go to **Segment as a source**, and click **Generate token**. Vexo shows the token only once, so copy it and the webhook URL now.
+1. In Vexo, open **App settings** for the app that you want the Segment events in, go to **Segment as a source**, and click **Generate token**. Vexo shows the token only once, so copy it and the webhook URL now.
 2. In Segment, add the **Webhooks (Actions)** destination to the source whose events you want in Vexo. See [Segment's Webhooks (Actions) guide](https://www.twilio.com/docs/segment/connections/destinations/catalog/actions-webhook).
 3. In the destination's settings, paste the token in **Shared Secret**, and save the settings.
 4. Add a **Send** mapping that matches **Track** and **Identify** events, with:
