@@ -23,11 +23,16 @@ function must(match: RegExpMatchArray | null, what: string): RegExpMatchArray {
   return match;
 }
 
+function firstEventsBand(): { from: number; to: number; rate: string } | undefined {
+  const [first] = [...section('Rates').matchAll(/^\| ([\d.]+[KM]) – ([\d.]+[KM]) \| (\$\d+ per million) \|$/gm)]
+    .map(([, from, to, rate]) => ({ from: count(from), to: count(to), rate }));
+  return first;
+}
+
 // Each usage's free amount and rate ("$20 per million"), from the section of the page that prices it.
 function source(usage: string, quantity: number): { free: number; rate: string } {
   if (usage === 'events') {
-    const [first] = [...section('Rates').matchAll(/^\| ([\d.]+[KM]) – ([\d.]+[KM]) \| (\$\d+ per million) \|$/gm)]
-      .map(([, from, to, rate]) => ({ from: count(from), to: count(to), rate }));
+    const first = firstEventsBand();
     // Events are graduated, so one rate covers a line only inside the first paid band.
     assert.ok(first && quantity > first.from && quantity <= first.to, `${quantity} events leave the first paid band`);
     return { free: first.from, rate: first.rate };
@@ -61,7 +66,8 @@ function exampleBill() {
   const bill = section('Example bill');
   const rows = [...bill.matchAll(/^\| (.+?) \| \**(\$[\d,.]+)\** \|$/gm)].map(([, label, usd]) => ({ label, cents: cents(usd) }));
   const total = rows.find((row) => row.label === '**Total**');
-  assert.ok(total && rows.length >= 9, 'the example bill table is missing or changed shape');
+  const bodyRows = bill.split('\n').filter((line) => line.startsWith('| ') && !/^\| (Item|---) /.test(line));
+  assert.ok(total && rows.length === bodyRows.length, 'the example bill table is missing or has a line in another shape');
   return { bill, total, lines: rows.filter((row) => row !== total) };
 }
 
@@ -109,10 +115,17 @@ test('the example bill without the Business package is the total less the Busine
 test('the export-rows example follows the export-rows rates', () => {
   const usage = section('Other usage');
   const row = must(usage.match(/^\| Export rows \| (\d+) million \| \$(\d+) per million from (\d+) million to (\d+) million, then \$(\d+) per million \|$/m), 'the export-rows row');
-  const example = must(usage.match(/at (\d+) million export rows .*: (\$[\d,.]+) for the period\./), 'the export-rows example');
+  const example = must(usage.match(/at (\d+) million export rows in a billing period, the first (\d+) million are free, the next (\d+) million are billed at \$(\d+) per million, and the last (\d+) million at \$(\d+) per million: (\$[\d,.]+) for the period\./), 'the export-rows example');
   const [free, low, from, upTo, high] = row.slice(1).map(Number);
-  const rows = Number(example[1]);
+  const [rows, firstFree, next, nextRate, last, lastRate] = example.slice(1, 7).map(Number);
   assert.equal(from, free, 'the paid band starts where the free rows end');
+  assert.deepEqual([firstFree, next, nextRate, last, lastRate], [free, Math.min(rows, upTo) - free, low, rows - upTo, high], 'the breakdown follows the bands');
   const usd = Math.max(0, Math.min(rows, upTo) - free) * low + Math.max(0, rows - upTo) * high;
-  assert.equal(cents(example[2]), usd * 100);
+  assert.equal(cents(example[7]), usd * 100);
+});
+
+test('the Free plan bullet uses the free events and replays from their own sections', () => {
+  const [, events, replays] = must(page.match(/\*\*Free:\*\* ([\d,]+) events and ([\d,]+) session replays a month/), 'the Free plan bullet');
+  assert.equal(count(events), firstEventsBand()?.from);
+  assert.equal(count(replays), source('session replays', 0).free);
 });
