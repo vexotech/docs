@@ -44,7 +44,7 @@ Use the Okta app integration that you created for [Vexo SSO](/settings/team-secu
 
 ## Connect Microsoft Entra ID
 
-Use the enterprise application that you created for [Vexo SSO](/settings/team-security#identity-provider-guides). If you set up SSO with an app registration, open the enterprise application of the same name.
+Use the enterprise application that you created for [Vexo SSO](/settings/team-security#identity-provider-guides). If you set up SSO with an app registration, create an enterprise application for provisioning instead (**Enterprise applications** > **New application** > **Create your own application**), and assign the same people or groups to both.
 
 1. In the Microsoft Entra admin center, go to **Enterprise applications**, and open the app.
 2. Go to **Provisioning**, and set **Provisioning Mode** to **Automatic**.
@@ -100,7 +100,7 @@ After you fix the cause, have your identity provider send the person again: in O
 - Directory sync manages only the people it added or linked. Members whom your identity provider never sends stay on your team: remove them in Vexo.
 - Vexo accepts groups, so group push succeeds, but groups don't map to Vexo roles.
 - Directory sync never changes a Vexo account's email address, and name changes in your directory don't update the Vexo account.
-- When you turn off directory sync in Vexo or provisioning in your identity provider, the people it added stay on your team. To remove them, remove them in Vexo.
+- When you turn off directory sync in Vexo or provisioning in your identity provider, the people it added or linked stay on your team. To remove them, remove them in Vexo.
 - Vexo limits SCIM requests per team. Over the limit, it answers with HTTP status `429`, and your identity provider tries again later.
 
 ## Audit log
