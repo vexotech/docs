@@ -1,0 +1,34 @@
+import { DocLayout } from '../../../components';
+
+# Linear
+
+File a Linear issue from a session replay, the way you file a [Jira issue](/settings/app-settings/integrations#jira). Each issue links back to the replay, so whoever picks it up can watch what happened.
+
+Linear is included on every plan.
+
+## Connect Linear
+
+1. In Linear, open **Settings**, go to **Security & access**, and create a personal API key. See [Linear's API guide](https://linear.app/developers/graphql). Issues that Vexo files show this key's user as their creator.
+2. In Vexo, open the app's **Settings**, go to **Linear Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
+3. Click **Test connection**. Vexo shows the name of the Linear user that the key belongs to.
+
+To replace the key, paste a new one and click **Save**. To stop filing issues, click **Disconnect**.
+
+## File an issue
+
+1. Open a session replay, and click **Create Linear issue**.
+2. Enter the **Team key** of the team that gets the issue, for example `ENG`, and a **Summary** of up to 255 characters. Optionally, add a **Description**.
+3. Optional: to let anyone who can see the issue watch the replay without signing in to Vexo, select **Attach a guest link**. The link works for 30 days, or until you revoke it. Only the app's owner can attach one.
+4. Click **Create issue**. Vexo shows the new issue's identifier, such as `ENG-123`, with a link to it.
+
+The issue's title is your summary. Its description contains your description, a link to the replay, and the guest link if you attached one. Linear applies the team's default status to the new issue.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| **Test connection** says to check the API key | The key was revoked or copied wrong. Create a new key in Linear and save it. |
+| *Linear has no team with the key* | Check the team key in Linear's team settings. The key's user must be a member of that team. |
+| **Create Linear issue** says Linear isn't connected | Connect Linear in the app's **Settings** first. |
+
+export default ({ children }) => <DocLayout current="linear" previous={{href: '/integrations/segment-source', label: 'Segment as a source'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>

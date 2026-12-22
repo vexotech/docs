@@ -47,4 +47,4 @@ Segment signs each call with the shared secret: the `X-Signature` header is the 
 | Segment shows status `406` | The app reached its events cap, or your account reached its event limit. |
 | Deliveries succeed, but an event is missing | Only `track` and `identify` calls are stored, and a call needs a `userId` or an `anonymousId`. |
 
-export default ({ children }) => <DocLayout current="segment-source" previous={{href: '/integrations/pagerduty', label: 'PagerDuty'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
+export default ({ children }) => <DocLayout current="segment-source" previous={{href: '/integrations/pagerduty', label: 'PagerDuty'}} next={{href: '/integrations/linear', label: 'Linear'}}>{children}</DocLayout>
