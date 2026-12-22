@@ -15,7 +15,7 @@ Vexo connects to the following tools:
 | [RevenueCat and Stripe](/integrations/revenue-analytics) | Send revenue for MRR, LTV, and paywall funnels (paid plans). | The app's settings |
 | [AppsFlyer, Adjust, and Branch](/integrations/attribution) | Send install attribution for campaign filters and breakdowns. | The app's settings |
 
-You set up an app's integrations in its **App Settings**, and only the app's owner can connect, change, or disconnect them.
+You set up an app's integrations in its **App settings**, and only the app's owner can connect, change, or disconnect them.
 
 ## Slack
 
@@ -38,7 +38,7 @@ To disconnect, click **Disconnect Slack Integration**, and then click **Disconne
 Teams receives an app's alerts through a channel's Incoming Webhook.
 
 1. In Microsoft Teams, add an Incoming Webhook to the channel, and copy its URL. The URL must use `https` on an `office.com` host, for example `https://your-org.webhook.office.com/webhookb2/...`. Vexo doesn't accept Workflows webhook URLs.
-2. In the app's **App Settings**, go to **Microsoft Teams Integration**, paste the URL in **Incoming Webhook URL**, and click **Save**.
+2. In the app's **App settings**, go to **Microsoft Teams Integration**, paste the URL in **Incoming Webhook URL**, and click **Save**.
 3. Click **Test connection**. Vexo posts a card titled **Vexo connection test** to the channel.
 4. Turn on the alerts that you want in [Alerts](/settings/app-settings/alerts).
 
@@ -53,7 +53,7 @@ Jira lets anyone on the app's team file a Jira Cloud issue from a session replay
 To connect Jira:
 
 1. Create an [Atlassian API token](https://id.atlassian.com/manage-profile/security/api-tokens) for the Jira account that will create the issues.
-2. In the app's **App Settings**, go to **Jira Integration**, and enter your **Jira site URL**, for example `https://your-team.atlassian.net`, the **Account email**, and the **API token**.
+2. In the app's **App settings**, go to **Jira Integration**, and enter your **Jira site URL**, for example `https://your-team.atlassian.net`, the **Account email**, and the **API token**.
 3. Click **Save**, and then click **Test connection**.
 
 To file an issue:
@@ -72,7 +72,7 @@ To file issues in Linear instead, see [Linear](/integrations/linear).
 Segment receives your custom events from Vexo. To send Segment's events to Vexo instead, see [Segment as a source](/integrations/segment-source).
 
 1. In Segment, create an HTTP API source, and copy its write key.
-2. In the app's **App Settings**, go to **Segment Integration**, and paste the key in **Write Key**.
+2. In the app's **App settings**, go to **Segment Integration**, and paste the key in **Write Key**.
 3. Optional: in **Events to forward**, enter the names of the custom events to send, separated by commas. Leave it empty to send every custom event.
 4. Click **Save**, and then click **Test connection**.
 
@@ -91,7 +91,7 @@ Forwarding has no extra charge: the events count toward your usage once, when Ve
 The Crashlytics integration imports crashes from Firebase Crashlytics into the app's **Errors**, where Vexo groups them with the crashes that its SDK reports. Vexo doesn't connect to Firebase. Instead, you run a scheduled job that sends rows from your Crashlytics BigQuery export to Vexo.
 
 1. In Firebase, turn on the Crashlytics export to BigQuery.
-2. In the app's **App Settings**, go to **Crashlytics Integration**. Optionally, enter the **Firebase App ID** and **Bundle identifier** for your reference. Click **Save**.
+2. In the app's **App settings**, go to **Crashlytics Integration**. Optionally, enter the **Firebase App ID** and **Bundle identifier** for your reference. Click **Save**.
 3. Schedule a job that reads new rows from the export and sends them to Vexo, up to 5,000 rows in each request:
 
 ```bash
@@ -121,7 +121,7 @@ The section shows **Last import** and **Imported crashes** so you can check that
 
 The VexoAI GitHub App opens a pull request that installs and configures the Vexo SDK in your repository.
 
-1. In the app's **App Settings**, go to **GitHub Integration**, and click **Install VexoAI GitHub App**.
+1. In the app's **App settings**, go to **GitHub Integration**, and click **Install VexoAI GitHub App**.
 2. On GitHub, choose the repositories that VexoAI can access, and install it.
 3. On **Select Repository**, click **Connect** next to your app's repository.
 4. Back in **GitHub Integration**, click **Set Up with VexoAI**.
