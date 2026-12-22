@@ -6,7 +6,7 @@ This page describes how long Vexo keeps the data that your apps and websites sen
 
 ## How long Vexo keeps data
 
-Vexo deletes your data once it's older than your plan's retention period:
+Vexo deletes data that's older than your plan's retention period:
 
 | Plan | Events, sessions, replays, and screenshots | Daily statistics |
 | --- | --- | --- |
@@ -16,8 +16,8 @@ Vexo deletes your data once it's older than your plan's retention period:
 
 - **Events, sessions, replays, and screenshots** covers what your apps and websites capture: events, session replays and their files, heatmap screenshots, AI summaries of sessions, location history, in-app survey responses, AI issue reports, and scheduled export files. Vexo measures age from when the data was captured or created.
 - **Daily statistics** are the per-day totals behind your dashboard's charts, such as active users, sessions, and errors per day. Some of them count a person by their Vexo device ID only, without their user ID or traits. Revenue events follow the same period. Download counts keep one first-seen row per device, without a user ID, for as long as the app exists.
-- Every night, starting at 04:00 UTC, Vexo deletes the data that has passed its period. Deleted data no longer appears in your dashboard or the API.
-- When a person has had no activity for longer than the period in the first column, Vexo deletes their devices too, with their location history. If they use your app again, Vexo counts them as a new person. A copy of their traits stays in the analytics database until you delete the app.
+- Every night, starting at 4:00 AM UTC, Vexo deletes the data that has passed its period. Deleted data no longer appears in your dashboard or the API.
+- When a person has had no activity for longer than the **Events, sessions, replays, and screenshots** period, Vexo deletes their devices too, with their location history. If they use your app again, Vexo counts them as a new person. A copy of their traits stays in the analytics database until you delete the app. An erasure can't find that copy after their devices are deleted.
 - When a screen's heatmap screenshot passes the period, the next visit to that screen captures a new one.
 - When a paid plan ends, your apps keep the paid period for 30 more days. After that, the free plan's periods in the table apply.
 
@@ -61,7 +61,7 @@ curl --location --request POST 'https://api.vexo.co/apps/{appId}/erasures' \
 
 The user ID travels in the request body, so it isn't in the URL. If no device has that user ID, the request still succeeds and returns a receipt with no devices.
 
-To erase one device, for example, the device of a person you never identified, send a `DELETE` request. Replace `{deviceId}` with the device's Vexo device ID, which the top of the person's page shows if you never identified the person:
+To erase the device of a person you never identified, send a `DELETE` request. Replace `{deviceId}` with the device's Vexo device ID, which the top of the person's page shows:
 
 ```bash
 curl --location --request DELETE 'https://api.vexo.co/apps/{appId}/devices/{deviceId}/data' \
@@ -74,7 +74,7 @@ Both requests return the dashboard's receipt, plus the IDs of the erased devices
 
 An erasure removes the following for each of the person's devices:
 
-- Their events, from your mobile apps and websites, and the per-session and per-device statistics computed from them, including their download records.
+- Their events, from your mobile apps and websites, and the statistics that count the device or its sessions, including its download records.
 - Their session replays, including the recorded files.
 - AI summaries of their sessions, and the comments and share links on their sessions.
 - Their location records.
@@ -84,7 +84,11 @@ An erasure removes the following for each of the person's devices:
 
 The erased data stops appearing in your dashboard within a few minutes. You can safely erase the same person again.
 
-The app's **Audit Log**, in the app's **Settings**, records each erasure with the erased device IDs and, if the person was identified, the SHA-256 hash of their user ID in lowercase hexadecimal, not the user ID itself. To show that a person's data was erased, compute the SHA-256 hash of their user ID, trimmed and in lowercase, and find it in the log.
+The app's **Audit Log**, in the app's **Settings**, records each erasure with the erased device IDs and, if the person was identified, the SHA-256 hash of their user ID in lowercase hexadecimal, not the user ID itself. To show that a person's data was erased, trim their user ID, convert it to lowercase, compute the SHA-256 hash of its UTF-8 bytes, and find the hexadecimal result in the log. For example:
+
+```bash
+printf '%s' 'jane@example.com' | shasum -a 256
+```
 
 An erasure doesn't remove the following:
 
