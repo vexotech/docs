@@ -6,11 +6,11 @@ Send the events that you already collect with Segment to Vexo. A Webhooks destin
 
 This is the opposite direction of the [Segment integration](/settings/app-settings/integrations#segment) in **App settings**, which forwards Vexo's custom events to Segment.
 
-Segment as a source is included on every plan. Vexo counts these events toward your plan like events from the SDK.
+Segment as a source is included on every plan. Each `track` call counts as one event toward your plan, the same as an SDK event. `identify` calls don't count.
 
 ## Connect Segment
 
-1. In Vexo, open **App settings**, go to **Segment as a source**, and click **Generate token**. Copy the webhook URL and the token. Vexo shows the token only once.
+1. In Vexo, open the app's **App settings**, go to **Segment as a source**, and click **Generate token**. Copy the webhook URL and the token. Vexo shows the token only once.
 2. In Segment, add the **Webhooks (Actions)** destination to the source whose events you want in Vexo. See [Segment's Webhooks (Actions) guide](https://www.twilio.com/docs/segment/connections/destinations/catalog/actions-webhook).
 3. In the destination's settings, paste the token in **Shared Secret**.
 4. Add a **Send** mapping that matches **Track** and **Identify** events, with:
@@ -20,7 +20,7 @@ Segment as a source is included on every plan. Vexo counts these events toward y
    - **Enable Batching:** off. Segment signs only the first event of a batch, so Vexo refuses batched requests.
 5. Turn on the destination.
 
-To check the connection, send a `track` call from Segment, then look for its event in **Custom Events**.
+To check the connection, send a `track` call with a new `messageId` through the source, such as from your app. Then look for the event in Vexo's **Custom Events**.
 
 ## How Segment calls become Vexo data
 
@@ -28,18 +28,25 @@ To check the connection, send a `track` call from Segment, then look for its eve
 | --- | --- |
 | `track` | A custom event named by `event`, with `properties` as its properties and `timestamp` as its time |
 | `identify` | The person's traits, from `traits` |
-| `page`, `screen`, `group`, `alias` | Nothing. Vexo answers `200` so Segment doesn't retry. |
+| `page`, `screen`, `group`, `alias` | Nothing. Vexo responds with `200` so that Segment doesn't retry. |
 
-- **People.** Vexo names the person with the call's `userId`, or with its `anonymousId` before the user is known. Use the same ID in Segment that you pass to `identifyDevice()` in your app, so Segment's events join the same person as the app's sessions. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
-- **Retries.** Segment retries a call that didn't reach Vexo. Vexo stores each `messageId` once within 5 days, so a retried call isn't counted twice. Segment gives every call a `messageId`; Vexo doesn't store a `track` call without one. When Vexo can't store a call for a temporary reason, it answers `503` so Segment retries it.
-- **Limits.** The same limits as SDK events apply: an app over its events cap, or an account over its event limit, gets `406`, and Segment doesn't retry it. See [Usage and Limits](/settings/usage-limits). A call over 1 MB gets `413`.
-- **No loops.** If you also forward Vexo's custom events to Segment, Vexo doesn't forward the events it received from Segment, and it doesn't store again the events that it sent: it skips any call whose `anonymousId` is the device ID of a device in one of your Vexo apps. Don't set Segment's `anonymousId` to a Vexo device ID.
+- **People.** Vexo files each call under its `userId`, or under its `anonymousId` if it has no `userId`. Vexo doesn't join an `anonymousId` to a `userId` later. To join Segment's events to the app's sessions, use the same `userId` in Segment that you pass to `identifyDevice()` in your app. Vexo stores these calls the way it stores [server-side capture](/server-side/capture) events: each person gets a device named **Server**.
+- **Retries.** Segment retries a call that fails or gets a `5xx` response. For 5 days, Vexo ignores a `track` call whose `messageId` it already stored, so a retried `track` call isn't counted twice. Segment gives every call a `messageId`; Vexo doesn't store a `track` call without one. When Vexo can't store a call for a temporary reason, it responds with `503` so that Segment retries it.
+- **Limits.** The limits for SDK events apply. When the app is over its events cap, or the account is over its event limit, Vexo responds with `406`, and Segment doesn't retry the call. See [Usage and Limits](/settings/usage-limits). Vexo responds with `413` to a call over 1 MB.
+- **No loops.** Vexo skips any call whose `anonymousId` is the device ID of a device in one of your Vexo apps, so the events that Vexo forwarded to Segment don't come back. Vexo also doesn't forward the events that it received from Segment. Don't set Segment's `anonymousId` to a Vexo device ID.
 
 ## Security
 
-Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the secret encrypted and rejects any call without a valid signature with `401`. To replace the secret, click **Regenerate token** and paste the new token in Segment right away. The old token stops working at once, and Segment doesn't retry the calls that Vexo rejects with `401` in between, so those events are lost.
+Segment signs each call with the shared secret: the `X-Signature` header is the hex HMAC-SHA1 of the request body. Vexo stores the secret encrypted and rejects any call without a valid signature with `401`.
 
-The signature doesn't cover when a call was sent, so a copy of a signed call stays valid. Vexo ignores a repeated `track` call within 5 days, and a repeated `identify` call sets the same traits again. Keep the token secret, and regenerate it if it might have leaked.
+To replace the secret:
+
+1. In the app's **App settings** > **Segment as a source**, click **Regenerate token**, and copy the new token.
+2. In Segment, paste the new token in **Shared Secret** right away.
+
+The old token stops working when you regenerate it. Segment doesn't retry the calls that Vexo rejects with `401`, so the events sent between these steps are lost.
+
+The signature doesn't cover when a call was sent, so anyone with a copy of a signed call can send it again. Vexo ignores a repeated `track` call for 5 days; after that, it stores and counts the call again. A repeated `identify` call sets that call's traits again, which can replace newer values. Keep the token secret, and regenerate it if it might have leaked.
 
 ## Troubleshooting
 
@@ -47,7 +54,7 @@ The signature doesn't cover when a call was sent, so a copy of a signed call sta
 | --- | --- |
 | Segment shows failed deliveries with status `401` | The **Shared Secret** doesn't match the token, or batching is on. Paste the token again, or regenerate it, and turn off **Enable Batching** in the mapping. |
 | Segment shows status `400` | The request body isn't one JSON event. Set **Data** in the **Send** mapping to the whole event. |
-| Segment shows status `406` | The app reached its events cap, or your account reached its event limit. |
-| Deliveries succeed, but an event is missing | Vexo stores only `track` and `identify` calls, a call needs a `userId` or an `anonymousId`, and a `track` call needs a `messageId`. Vexo also skips a call whose `anonymousId` is a Vexo device ID; see **No loops** in [How Segment calls become Vexo data](#how-segment-calls-become-vexo-data). |
+| Segment shows status `406` | The app reached its events cap, or your account reached its event limit. Segment doesn't retry these calls, so those events are lost. Raise the cap or your limit; see [Usage and Limits](/settings/usage-limits). |
+| Deliveries succeed, but an event is missing | Vexo stores only `track` and `identify` calls, a call needs a `userId` or an `anonymousId`, and a `track` call needs a `messageId`. Vexo ignores a `track` call that repeats a `messageId` from the last 5 days, and it shows each event at its `timestamp`, so check the date range. Vexo also skips a call whose `anonymousId` is a Vexo device ID; see **No loops** in [How Segment calls become Vexo data](#how-segment-calls-become-vexo-data). |
 
 export default ({ children }) => <DocLayout current="segment-source" previous={{href: '/integrations/pagerduty', label: 'PagerDuty'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
