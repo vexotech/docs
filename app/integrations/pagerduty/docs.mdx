@@ -10,27 +10,27 @@ PagerDuty is included on every plan.
 
 1. In PagerDuty, open the service that should get the alerts, go to **Integrations**, and add the **Events API V2** integration. See [PagerDuty's Events API v2 guide](https://docs.pagerduty.com/incident-management/services/services-and-integrations#create-a-generic-events-api-integration).
 2. Copy the integration's **Integration Key**. It has 32 letters and digits.
-3. In Vexo, open the app's **Settings**, go to **PagerDuty Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
-4. Click **Send test incident**. Vexo opens an incident at info severity and resolves it at once, so you can see it arrive in PagerDuty.
+3. In Vexo, open **App Settings**, go to **PagerDuty Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
+4. Click **Send test incident**. Vexo opens an incident with `info` severity and resolves it at once, so you can see it arrive in PagerDuty. Unless the service sets urgency from severity, the test incident notifies whoever is on call.
 
 To replace the key, paste a new one and click **Save**. To stop sending alerts, click **Disconnect**.
 
 ## How incidents work
 
-- **One incident per alert rule.** When a rule fires, Vexo opens an incident for that rule. If the rule fires again while its incident is open, PagerDuty adds the alert to the same incident instead of opening a new one.
+- **One incident per alert rule.** When a rule fires, Vexo opens an incident for that rule. If the rule fires again while its incident is open, PagerDuty folds the event into the open alert instead of opening a new incident.
 - **Severity.** A threshold alert opens an incident with `error` severity; an anomaly alert, with `warning` severity.
 - **Contents.** The incident's summary is the alert's message, its source is the app's name, and its custom details carry the same fields as the [alert webhook](/settings/app-settings/alerts#how-vexo-sends-alerts). The incident links to the app in Vexo.
-- **Resolve on recovery.** Vexo checks alerts every hour. At the first check where the metric is back within the rule, Vexo resolves the rule's incident. Vexo also resolves it when you turn the rule off or delete it.
-- **Retries.** If PagerDuty doesn't answer a resolve, Vexo tries again at the next hourly check.
+- **Resolve on recovery.** Vexo checks alerts every hour. At the first check where the metric is back within the rule, Vexo resolves the rule's incident. After that, the rule can fire again at the next check, without waiting for its 6-hour cooldown. Vexo also resolves the incident when you turn the rule off or delete it.
+- **Retries.** If PagerDuty doesn't answer a resolve, Vexo tries again at the next hourly check. If PagerDuty doesn't answer a trigger, Vexo still resolves the rule's incident when the metric recovers, so an incident that PagerDuty opened late doesn't stay open.
 
-Vexo still sends the alert by email, Slack, Microsoft Teams, and webhooks as before. PagerDuty is one more destination, not a replacement.
+Vexo sends the alert by email, Slack, Microsoft Teams, and webhooks too. PagerDuty is one more destination, not a replacement.
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
 | **Save** says to paste the 32-character integration key | Copy the **Integration Key** of an **Events API V2** integration. A user API key or a service ID doesn't work. |
-| **Send test incident** says PagerDuty refused the routing key | The integration was deleted or the key was copied wrong. Copy the key again from the service's **Integrations** tab. |
-| An incident stays open after you disconnect PagerDuty | Vexo stops sending when you disconnect, including resolves. Resolve the incident in PagerDuty. |
+| **Send test incident** says PagerDuty refused the routing key | The integration was deleted or the key was copied incorrectly. Copy the key again from the service's **Integrations** tab. |
+| An incident stays open after you disconnect PagerDuty or replace the key | Vexo stops sending to a key that you removed, including resolves. Resolve the incident in PagerDuty. |
 
 export default ({ children }) => <DocLayout current="pagerduty" previous={{href: '/integrations/attribution', label: 'Install attribution'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
