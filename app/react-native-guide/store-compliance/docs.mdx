@@ -63,9 +63,10 @@ disableTracking();
 
 **Visual indication** — the SDK does not render a recording indicator, so show your own persistent indicator while tracking is enabled.
 
-**Masking** — with `vexo-analytics` X.Y.Z or later (native engine 0.12.0), the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked. Wrap other sensitive views in `<VexoMask>`, and opt a view back out with `<VexoUnmask>`:
+**Masking** — with `vexo-analytics` X.Y.Z or later, the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked. Wrap other sensitive views in `<VexoMask>`, and opt a view back out with `<VexoUnmask>`:
 
 ```jsx
+import { Text } from 'react-native';
 import { VexoMask, VexoUnmask } from 'vexo-analytics';
 
 <VexoMask>
@@ -74,7 +75,7 @@ import { VexoMask, VexoUnmask } from 'vexo-analytics';
 </VexoMask>
 ```
 
-The `masking` option of `vexo()` changes the defaults: `maskAllTextInputs` and `maskAllImages` (on by default), and `maskAllText` (off by default). Masking needs a native rebuild: an over-the-air JavaScript update doesn't turn it on. Heatmap screenshots aren't masked; the SDK always blurs them on the device. Masks are bounding boxes, so keep the blur setting in your dashboard on for any screen you haven't checked. For the full list of what masking doesn't cover, see the [`vexo-analytics` README on npm](https://www.npmjs.com/package/vexo-analytics#masking).
+The `masking` option of `vexo()` changes the defaults: `maskAllTextInputs` and `maskAllImages` (on by default), and `maskAllText` (off by default). Masking needs a native rebuild: an over-the-air JavaScript update doesn't turn it on. Heatmap screenshots aren't masked; the SDK always blurs them on the device. Masks are bounding boxes, so keep the blur setting in your dashboard on until you've checked every screen that shows sensitive content. For the full list of what masking doesn't cover, see the [`vexo-analytics` README on npm](https://www.npmjs.com/package/vexo-analytics#masking).
 
 ## Google Play Data safety form
 
