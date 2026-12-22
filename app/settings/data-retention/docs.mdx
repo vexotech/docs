@@ -21,7 +21,7 @@ To get extended retention, [contact us](/contact-vexo).
 - Every night, starting at 4:00 AM UTC, Vexo deletes the data that has passed its period. Deleted data no longer appears in your dashboard or the API.
 - When a person has had no activity for longer than the **Events, sessions, replays, and screenshots** period, Vexo deletes their devices too, with their location history. If they use your app again, Vexo counts them as a new person. A copy of their traits stays in the analytics database until Vexo deletes the app's data; see [Delete an app](#delete-an-app).
 - When a screen's heatmap screenshot passes the period, the next visit to that screen captures a new one.
-- Session comments and the personalized emails that Vexo generated don't expire. They stay until an erasure removes them, or until Vexo deletes the app's data. A share link stays until Vexo deletes the device whose session it shares.
+- Session comments and the personalized emails that Vexo generated don't expire. They stay until an erasure removes them, or until Vexo deletes the app's data. A share link stays until an erasure revokes it, or until Vexo deletes the device whose session it shares.
 - When a paid plan ends, your apps keep the paid period for 30 more days. After that, the free plan's periods in the table apply.
 
 Data that you've already collected stays stored for its retention period when Vexo stops collecting new data, for example when you reach the free allowance or an app reaches its usage cap.
@@ -77,7 +77,7 @@ Both requests return the dashboard's receipt, plus the IDs of the erased devices
 
 An erasure removes the following for each of the person's devices:
 
-- Its events, from your mobile apps and websites, and the statistics that count the device or its sessions, including its download records.
+- Its events, from your mobile apps and websites, and the daily statistics that record its Vexo device ID, including its download records.
 - Its session replays, including the recorded files.
 - AI summaries of its sessions, and the comments and share links on those sessions.
 - Its location records.
