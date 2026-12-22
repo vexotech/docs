@@ -158,6 +158,7 @@ export const sidebarData: SidebarData = [
             { title: 'Revenue analytics', name: 'revenue-analytics', href: '/integrations/revenue-analytics' },
             { title: 'Install attribution', name: 'attribution', href: '/integrations/attribution' },
             { title: 'PagerDuty', name: 'pagerduty', href: '/integrations/pagerduty' },
+            { title: 'Segment as a source', name: 'segment-source', href: '/integrations/segment-source' },
         ]
     },
     {
