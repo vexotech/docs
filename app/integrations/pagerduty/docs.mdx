@@ -13,7 +13,7 @@ PagerDuty is included on every plan.
 3. In Vexo, open **App Settings**, go to **PagerDuty Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
 4. Click **Send test incident**. Vexo opens an incident with `info` severity and resolves it at once, so you can see it arrive in PagerDuty. Unless the service sets urgency from severity, the test incident notifies whoever is on call.
 
-To replace the key, paste a new one and click **Save**. To stop sending alerts, click **Disconnect**.
+To replace the key, paste a new one and click **Save**. To stop sending alerts, click **Disconnect**. Either way, Vexo sends a resolve with the old key, once, for each open incident.
 
 ## How incidents work
 
@@ -22,7 +22,7 @@ To replace the key, paste a new one and click **Save**. To stop sending alerts, 
 - **Contents.** The incident's summary is the alert's message, its source is the app's name, and its custom details carry the same fields as the [alert webhook](/settings/app-settings/alerts#how-vexo-sends-alerts). The incident links to the app in Vexo.
 - **The incident follows the metric.** Vexo checks alerts every hour. While PagerDuty is connected, Vexo checks each rule at every hourly check, even during the rule's 6-hour cooldown. At the first check where the metric is back within the rule, Vexo resolves the rule's incident. If the metric breaks the rule again, Vexo opens the incident again at that check.
 - **Turned-off and deleted rules.** When you turn a rule off or delete it, Vexo resolves the rule's incident.
-- **Retries.** If PagerDuty doesn't answer a trigger, Vexo sends it again at the next hourly check while the metric still breaks the rule. If PagerDuty doesn't answer a resolve, Vexo sends it again at the next hourly check, also for a rule that you turned off. For a rule that you deleted, Vexo sends the resolve once.
+- **Retries.** If PagerDuty doesn't answer a trigger, Vexo sends it again at the next hourly check while the metric still breaks the rule. If PagerDuty doesn't take a resolve, Vexo sends it again at every hourly check until PagerDuty takes it, also for a rule that you turned off. For a rule that you deleted, Vexo sends the resolve once.
 
 Vexo sends the alert by email, Slack, Microsoft Teams, and webhooks too, at most once per rule in 6 hours. PagerDuty is one more destination, not a replacement.
 
