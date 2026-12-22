@@ -47,6 +47,9 @@ test('the reference names every device property and operator of the API', () => 
 test('the reference defines first seen per person, with the pre-integration and retention caveats', () => {
   const surveys = reference('surveys');
   assert.match(surveys, /same user ID/);
+  // PersonSql.identifyId in vexo-api: trimmed of spaces, A to Z lowercased, and "", "null" and "undefined" name nobody.
+  assert.match(surveys, /case of the letters A to Z, and spaces at either end/);
+  assert.match(surveys, /user ID is empty, `null`, or `undefined`/);
   assert.match(surveys, /before it used Vexo/);
   assert.match(surveys, /counts the devices that Vexo still keeps/);
   assert.match(surveys, /If inactive devices are deleted under your \[data retention\]\(\/settings\/data-retention\), someone who comes back after that counts as new/);
