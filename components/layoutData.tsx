@@ -75,6 +75,7 @@ export const sidebarData: SidebarData = [
                     { title: 'In-App Surveys', name: 'surveys', href: '/react-native-guide/mobile-features/surveys' },
                     { title: 'Ask Vexo and AI Summaries', name: 'ask-vexo', href: '/react-native-guide/mobile-features/ask-vexo' },
                     { title: 'Feature Flags', name: 'feature-flags', href: '/react-native-guide/mobile-features/feature-flags' },
+                    { title: 'Experiments', name: 'experiments', href: '/react-native-guide/mobile-features/experiments' },
                 ]
             },
             { title: 'Mobile Publishing', name: 'mobile-publishing', href: '/react-native-guide/mobile-publishing' },

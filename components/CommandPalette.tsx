@@ -45,6 +45,9 @@ const synonyms: Record<string, string[]> = {
   'remote config': ['/react-native-guide/mobile-features/feature-flags'],
   'feature flag': ['/react-native-guide/mobile-features/feature-flags'],
   usefeatureflag: ['/react-native-guide/mobile-features/feature-flags'],
+  experiment: ['/react-native-guide/mobile-features/experiments'],
+  'a/b test': ['/react-native-guide/mobile-features/experiments'],
+  'ab test': ['/react-native-guide/mobile-features/experiments'],
 };
 
 const MAX_RESULTS = 8;

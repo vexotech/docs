@@ -1,0 +1,78 @@
+import { DocLayout } from '../../../../components';
+
+# Experiments
+
+An experiment tests the variants of a [feature flag](/react-native-guide/mobile-features/feature-flags) against a goal. Vexo records which variant each device gets, then compares the goal across variants: for each variant, you see its conversion rate or events per device, a 95% credible interval, and its chance to beat the control.
+
+Experiments need no extra code. Your app reads the flag as usual, and Vexo records the variant on its servers when the app requests flags.
+
+## Before you begin
+
+- Create a [feature flag](/react-native-guide/mobile-features/feature-flags) with 2 or more [variants](/react-native-guide/mobile-features/feature-flags#variants), and read it in your app with `useFeatureFlag` or `getFeatureFlag`. Flags need `vexo-analytics` 1.15.0 or later.
+- Add billing (a card on file) to the app owner's account. See [Billing](/settings/billing).
+
+Experiments measure your mobile app's events. They aren't available for websites.
+
+## Create an experiment
+
+1. Open your app, and in the navigation, click **Experiments**.
+2. Click **Create experiment**.
+3. Enter a name, choose the flag, and choose the **control variant**: the current experience that the other variants are compared with.
+4. Choose a goal:
+   - **Conversion**: a device converts when it completes 1 to 8 steps, in order, within the conversion window. The window is 30 days unless you change it. A step is a screen, a custom event (optionally filtered by its properties), or an [action](/react-native-guide/mobile-features/dashboard/funnels#actions).
+   - **Event count**: the average number of times a device does one thing: a screen, a custom event, or an action.
+5. Click **Create experiment**. It starts as a draft, which records nothing.
+6. When your app version that reads the flag is live, click **Start**.
+
+## Start and stop an experiment
+
+When you start an experiment, Vexo starts recording which variant each device gets. A flag can have one running experiment at a time.
+
+While an experiment runs, you can't change its flag's variants or weights, or delete the flag, because that would move devices between variants mid-test. You can still change the flag's rollout and targeting, and the experiment's name and goal. Results always use the current goal.
+
+To end an experiment, click **Stop**. The results stop at that moment, and the flag's variants can change again. A stopped experiment can't restart: to test again, create a new experiment.
+
+Deleting an experiment deletes its results. Deleting a flag deletes its draft and stopped experiments.
+
+## Who's counted
+
+A device takes part when it gets the flag with a variant while the experiment runs: the flag is on, the device matches the flag's targeting, and it falls inside the rollout. Vexo records the device's variant the first time, and counts the device's events from that moment until the experiment stops.
+
+A device that gets more than one variant is left out of the results, and the results say how many there were. This happens when you [identify](/react-native-guide/integration#device-identity) a user after their device first got the flag, because Vexo then places the device by the user instead of by the device.
+
+Vexo records the variant when your app requests flags, not when a user sees the screen that reads the flag. A device that never opens that screen still counts. When only some users reach the screen, the difference between variants is smaller in the results than on the screen itself, so read the flag close to the screen it changes, and choose a goal that starts there.
+
+## Read the results
+
+In the list, click **Results** next to a running or stopped experiment. The control comes first, then the other variants.
+
+- **Devices**: the devices that got this variant.
+- **Converted** or **Events**: the devices that converted, or the matching events.
+- **Conversion rate** or **Events per device**.
+- **95% credible interval**: the range that holds the variant's true conversion rate or events per device with 95% probability, given the data so far.
+- **Chance to beat control**: the probability that the variant's true value is higher than the control's.
+
+Vexo shows the interval and the chance once a variant has 50 devices, and the chance once the control has 50 devices too.
+
+### How Vexo calculates the results
+
+Vexo uses Bayesian statistics:
+
+- For a conversion goal, each variant's conversion rate follows a Beta distribution: Beta(1 + conversions, 1 + devices that didn't convert), which starts from a uniform prior.
+- For an event-count goal, each variant's events per device follows a normal distribution around the observed average, with the sample variance across devices. Averages over many devices are close to normal even when the counts per device aren't, which is one reason Vexo waits for 50 devices.
+
+Vexo draws 50,000 samples from each variant's distribution to find the interval and the chance to beat the control. The draws are the same each time for the same data, so the results don't change between page loads unless the data does.
+
+Decide how long to run an experiment, or how many devices you need, before you start it. Stopping the moment a variant's chance crosses 95% makes a false winner more likely, because the chance moves up and down as data arrives.
+
+## Pricing
+
+Experiments are included with billing at no extra cost. Your app's flag requests are billed as usual. See [Feature flags](/react-native-guide/mobile-features/feature-flags#pricing).
+
+## Limits
+
+- 100 experiments per app.
+- 1 running experiment per flag.
+- 8 steps in a conversion goal.
+
+export default ({ children }) => <DocLayout current="experiments" previous={{href: '/react-native-guide/mobile-features/feature-flags', label: 'Feature Flags'}} next={{href: '/react-native-guide/mobile-publishing', label: 'Mobile Publishing'}}>{children}</DocLayout>
