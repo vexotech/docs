@@ -2,7 +2,7 @@ import { DocLayout } from '../../../../components';
 
 # Directory sync (SCIM)
 
-With directory sync, your Vexo team follows your identity provider. When your IT team assigns someone to Vexo in the identity provider, they join your Vexo team. When IT deactivates or removes someone whom directory sync added, Vexo removes their access as soon as the identity provider sends the change. For exceptions, see [Limits](#limits).
+With directory sync, your Vexo team follows your identity provider. When your IT team assigns someone to Vexo in the identity provider, that person joins your Vexo team. When IT deactivates or removes someone whom directory sync added or linked, Vexo removes their access as soon as the identity provider sends the change. For exceptions, see [Limits](#limits).
 
 Vexo is a SCIM 2.0 service provider: your identity provider, such as Okta or Microsoft Entra ID, sends changes to Vexo's SCIM endpoint, and Vexo applies each change when it arrives.
 
@@ -65,14 +65,14 @@ Use the enterprise application that you created for [Vexo SSO](/settings/team-se
 6. Under **Settings**, set **Scope** to **Sync only assigned users and groups**, and assign the people or groups who use Vexo in **Users and groups**.
 7. Set **Provisioning Status** to **On**, and click **Save**.
 
-Entra ID provisions on its own schedule, so changes can take a while to reach Vexo.
+Entra ID provisions on its own schedule, so changes can take a while to reach Vexo. To remove someone at once, remove them from your Vexo team yourself, or use Entra's **Provision on demand**.
 
 ## What happens when your directory changes
 
 | In your identity provider | In Vexo |
 | --- | --- |
-| You assign a person to Vexo. | The person joins your team with the Analyst role on every app that you own. If they don't have a Vexo account, Vexo creates one on one of your account's available seats, with their email address verified, and they sign in with SSO. If they already hold a seat on your account, Vexo links their account and keeps their roles. |
-| You deactivate, suspend, unassign, or delete a person. | Vexo removes them from your team and from every app that you own, and turns off the share links that they made on your apps. Vexo also signs them out of every Vexo session, and revokes every personal access token and MCP refresh token of their Vexo account, including ones that they use outside your team. |
+| You assign a person to Vexo. | If they don't have a Vexo account, Vexo creates one, using one of your available seats, with their email address verified. They join your team with the Analyst role on every app that you own, and sign in with SSO. If they already hold a seat on your account, Vexo links their account and keeps their roles. |
+| You deactivate, suspend, unassign, or delete a person whom directory sync added or linked. | Vexo removes them from your team and from every app that you own, and turns off the share links that they made on your apps. Vexo also signs them out of every Vexo session, and revokes every personal access token and MCP refresh token of their Vexo account, including ones that they use outside your team. |
 | You reactivate a person. | They rejoin your team with the Analyst role on every app that you own, if a seat is available. Vexo doesn't restore their earlier roles. |
 
 Vexo uses the person's work email address, or their `userName` when the identity provider sends no email address. It checks that address against your verified domains, and creates the account with it.
@@ -90,7 +90,8 @@ Vexo refuses to add a person in these cases, and your identity provider shows th
 - **Their email address isn't in one of your verified domains.** Vexo never creates or links an account for an address outside your verified domains. [Verify the domain](/settings/team-security#verify-your-email-domain) first.
 - **They already have a Vexo account that's outside your team.** Vexo links an existing account only if it already holds a seat on your account. [Invite them to your team](/settings/app-settings/team#give-a-member-a-role) first.
 - **Every seat is in use.** Add a [seat](/settings/subscription#seats), or remove a member.
-- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and 2FA still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo.
+- **The person is you, the account owner.** Directory sync never manages the owner's account, so that your password and 2FA still work if your identity provider fails. Removing you in your identity provider doesn't sign you out of Vexo. To stop the error, unassign yourself from the Vexo app in your identity provider.
+- **Your account isn't on the Enterprise plan.** Vexo refuses every new person and every reactivation, and doesn't record the refusal in the audit log.
 
 After you fix the cause, have your identity provider send the person again, for example by retrying the failed provisioning. Until Vexo adds a person, it can't remove them either: if your identity provider removes someone whom Vexo never added, remove them from your Vexo team yourself.
 
@@ -104,11 +105,6 @@ After you fix the cause, have your identity provider send the person again, for 
 
 ## Audit log
 
-Every change that directory sync makes appears in your [team audit log](/settings/app-settings/audit-log), with the actor `scim`:
-
-- `SCIM_PROVISION`: Vexo adds or re-adds a person, or refuses to add them. The entry shows `created`, `reactivated`, or `refused` with the reason: `domain_not_verified`, `outside_team`, `no_free_seat`, or `owner`.
-- `SCIM_DEPROVISION`: Vexo removes a person. The entry shows how many personal access tokens and MCP refresh tokens Vexo revoked.
-
-Each time you create or rotate the SCIM token, or turn off directory sync, the log records `SCIM_SETUP`.
+Your [team audit log](/settings/app-settings/audit-log#what-the-log-records) records each person that directory sync adds, reactivates, refuses, or removes, with the actor `scim`, and each SCIM token change. For the entries, see `SCIM_PROVISION`, `SCIM_DEPROVISION`, and `SCIM_SETUP` there.
 
 export default ({ children }) => <DocLayout current="directory-sync" previous={{href: '/settings/app-settings/team', label: 'Team and Roles'}} next={{href: '/settings/app-settings/audit-log', label: 'Audit Log'}}>{children}</DocLayout>
