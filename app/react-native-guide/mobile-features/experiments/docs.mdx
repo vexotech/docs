@@ -2,7 +2,7 @@ import { DocLayout } from '../../../../components';
 
 # Experiments
 
-An experiment, or A/B test, tests the variants of a [feature flag](/react-native-guide/mobile-features/feature-flags) against a goal. Vexo records which variant each device gets, then compares the goal across variants. For each variant, you see its conversion rate or events per device, and once it has enough devices, a 95% credible interval and, for each variant other than the control, its chance to beat the control.
+An experiment (A/B test) compares the variants of a [feature flag](/react-native-guide/mobile-features/feature-flags) against a goal. Vexo records which variant each device gets, then compares the goal across variants. For each variant, you see its conversion rate or events per device, and after it has enough devices, a 95% credible interval and, for each variant other than the control, its chance to beat the control.
 
 Experiments need no extra code. Your app reads the flag as usual, and Vexo records the variant on its servers when the app requests flags.
 
@@ -10,6 +10,7 @@ Experiments need no extra code. Your app reads the flag as usual, and Vexo recor
 
 - Create a [feature flag](/react-native-guide/mobile-features/feature-flags) with 2 or more [variants](/react-native-guide/mobile-features/feature-flags#variants), and read it in your app.
 - Make sure the app owner's account has billing (a card on file). See [Billing](/settings/billing).
+- Starting an experiment makes the flag split by device from then on, even after the experiment stops. See [Who's counted](#whos-counted).
 
 Experiments measure your mobile app's events. They aren't available for websites.
 
@@ -17,34 +18,34 @@ Experiments measure your mobile app's events. They aren't available for websites
 
 1. Open your app, and in the navigation, click **Experiments**.
 2. On the **Experiments** page, click **Create experiment**.
-3. Enter a name, choose the flag, and in **Control variant**, choose the current experience that the other variants are compared with.
+3. Enter a name, choose the flag, and in **Control variant**, choose the variant that shows the current experience, which the other variants are compared with.
 4. Choose a goal:
    - **Conversion**: the share of devices that complete the goal's steps (up to 8), in order, within the conversion window. The window counts from the first step and is 30 days unless you change it in **Conversion window**. A step is a screen, a custom event (optionally filtered by its properties), or an [action](/react-native-guide/mobile-features/dashboard/funnels#actions).
    - **Event count**: the average number of times a device views a screen you choose, or triggers a custom event or action you choose.
 5. Click **Create experiment**. It starts as a draft, which records nothing.
-6. Release an app version that reads the flag, and keep the flag's rollout at 0% until the start, so that devices don't switch variants when it starts. See [Who's counted](#whos-counted).
-7. Decide how many devices each variant needs and your threshold: the chance to beat the control at which you pick a winner. See [Plan when to decide](#plan-when-to-decide).
+6. Release an app version that reads the flag, and keep the flag's rollout at 0% until the start, so that devices don't switch variants when it starts. For a flag that's already rolled out, see [Who's counted](#whos-counted).
+7. Decide how long to run, how many devices each variant needs, and your threshold. See [Plan when to decide](#plan-when-to-decide).
 8. Click **Start**, and then click **Start experiment** to confirm.
 9. Make sure the flag is on, and raise its rollout.
 
 ## Plan when to decide
 
-Before you start, settle the goal, how many devices each variant needs, and your threshold: the chance to beat the control at which you pick a winner. Then follow these guidelines:
+Before you start, settle the goal, how long to run, how many devices each variant needs, and your threshold: the chance to beat the control at which you pick a winner. Then follow these guidelines:
 
-- Pick a winner only after each variant reaches that number of devices. The chance moves up and down as data arrives, so stopping the moment it crosses your threshold makes a false winner more likely, and so does running on until it does.
+- Pick a winner only at the end of the period you planned, and only if each variant has at least that number of devices by then. The chance moves up and down as data arrives, so stopping the moment it crosses your threshold makes a false winner more likely, and so does continuing to run until it does.
 - Don't change the goal after you see results.
-- If no variant reaches your threshold by then, you don't have enough evidence that any variant beat the control: keep the control. That doesn't mean the variants perform the same.
+- If no variant reaches your threshold at the end, you don't have enough evidence that any variant beat the control: keep the control. That doesn't mean the variants perform the same.
 - A variant whose chance to beat the control is at most 100% minus your threshold likely has a lower value than the control: worse, unless your goal is one you want to lower. See [Read the results](#read-the-results).
 
 To choose the numbers:
 
 - **Chance to beat the control**: 95% is a common choice with one test variant. With *k* test variants, require about 1 − 0.05 / *k* for each, such as 97.5% with two.
-- **Devices per variant, for a conversion goal**: a common rule of thumb is `16 * p * (1 - p) / d^2`, where *d* is the smallest absolute difference you want to detect, such as 0.02 for 10% to 12%, and *p* is halfway between the control's conversion rate and that rate plus *d*. For example, to detect a change from 10% to 12%, *p* is 0.11, and each variant needs about 16 × 0.11 × 0.89 / 0.02² ≈ 3,900 devices.
-- **Devices per variant, for an event-count goal**: use `16 * s^2 / d^2`, where *d* is the smallest difference in events per device that you want to detect, and *s* is the standard deviation of a device's count.
+- **Devices per variant, for a conversion goal**: a common rule of thumb is 16 × *p* × (1 − *p*) / *d*², where *d* is the smallest absolute difference you want to detect, and *p* is halfway between the control's conversion rate and that rate plus *d*. For example, to detect a change from 10% to 12%, *d* is 0.02 and *p* is 0.11, so each variant needs about 16 × 0.11 × 0.89 / 0.02² ≈ 3,900 devices.
+- **Devices per variant, for an event-count goal**: use 16 × *s*² / *d*², where *d* is the smallest difference in events per device that you want to detect, and *s* is the standard deviation of a device's count.
 
-Measure the control's conversion rate, or *s*, over a past period as long as you plan to run the experiment, such as two weeks. Measure it among the devices that would get the flag: devices on app versions that request flags and that match the flag's targeting, whether or not they reach the screen. Express *d* on the same base.
+Measure the control's conversion rate, or *s*, over a past period as long as you plan to run the experiment, such as two weeks. Measure it among the devices that would get the flag at a 100% rollout: devices on app versions that request flags and that match the flag's targeting, whether or not they reach the screen. Express *d* on the same base.
 
-Either rule assumes a 97.5% threshold, the one for two test variants: with that many devices per variant, if the true difference is *d*, there's about an 80% probability that the variant's chance to beat the control is at least 97.5% when each variant reaches that number. For another threshold, multiply the result:
+Either rule assumes a 97.5% threshold, which is the one for two test variants. With that many devices per variant at the end of the period, if the true difference is *d*, there's about an 80% probability that the variant's chance to beat the control is at least 97.5%. For another threshold, multiply the result:
 
 | Test variants | Threshold | Multiply by about |
 | --- | --- | --- |
@@ -56,29 +57,29 @@ Either rule assumes a 97.5% threshold, the one for two test variants: with that 
 | 9 | About 99.4% | 1.5 |
 | 19 | About 99.7% | 1.7 |
 
-Each variant gets only its weight's share of the devices inside the rollout. So the period needs about the number per variant divided by the rollout and by the smallest variant's weight, such as twice that number for a 50/50 split at a 100% rollout. If the period brings fewer devices, plan a longer run, and measure again over a period of that length. Devices that join shortly before you stop have less time to convert or trigger events, which makes the difference between variants smaller.
+Each variant gets only its weight's share of the devices inside the rollout. So the period needs to bring about the number per variant divided by the rollout and by the smallest variant's weight of such devices, such as twice that number for a 50/50 split at a 100% rollout. If the period brings fewer devices, plan a longer run, and measure again over a period of that length. If it brings many more, you can plan a shorter run and measure again over that length, but keep at least a full week, so that both weekdays and weekends count. Devices that join shortly before you stop have less time to convert or trigger events, which makes the difference between variants smaller.
 
 ## Manage an experiment
 
 When you start an experiment, Vexo starts recording which variant each device gets. A flag can have one running experiment at a time.
 
-While an experiment runs and isn't paused, you can't change its flag's key, variants, or weights, or delete the flag, because that would move devices mid-test. You can still change the flag's rollout and targeting, or turn the flag off. New devices that the changed rollout or targeting leaves out don't join. Devices already counted stay in their variant's results, and their events keep counting even after they stop getting the variant, which makes the difference between variants smaller. To test a different audience, stop the experiment and create a new one.
+While an experiment runs and isn't paused, you can't change its flag's key, variants, or weights, because that would move devices mid-test, and you can't delete the flag. You can still change the flag's rollout and targeting, or turn the flag off. New devices that the changed rollout or targeting leaves out don't join. Devices already counted stay in their variant's results, and their events keep counting even after they stop getting the variant, which makes the difference between variants smaller. To test a different audience, stop the experiment and create a new one.
 
 You can also change a running experiment's name and goal. Results always use the current goal, so changing the goal recalculates the results back to the start of the experiment. See [Plan when to decide](#plan-when-to-decide).
 
-To end an experiment, click **Stop**. The results end at that moment. Stopping doesn't change the flag: each device keeps its variant until you change the flag, and you can now change its variants again. A stopped experiment can't restart. To test again, create a new experiment. To roll out the winning variant, stop the experiment, and then set that variant's weight to 100 and the others' to 0.
+To end an experiment, click **Stop**. The results end at that moment. Stopping doesn't change the flag: each device keeps its variant until you change the flag or start another experiment on it, and you can now change its variants again. A stopped experiment can't restart. To test again, create a new experiment. To roll out the winning variant, stop the experiment, and then set that variant's weight to 100 and the others' to 0.
 
-To delete an experiment, click **Delete** next to it, and then click **Delete experiment** to confirm. You can delete a running experiment too. Deleting an experiment deletes its results. Deleting a flag deletes all of its experiments.
+To delete an experiment, click **Delete** next to it, and then click **Delete experiment** to confirm. You can delete a running experiment too. Deleting an experiment deletes its results and, like stopping, doesn't change its flag. Deleting a flag deletes all of its experiments.
 
 If the app owner's account no longer has billing, running experiments pause, and you can't open or change experiments until billing is back. While an experiment is paused:
 
 - Its flag keeps serving variants, and the events of devices already counted keep counting.
-- Vexo doesn't record new devices. Recording resumes on its own when billing is back. A device that first got the flag during the pause joins at its first flag request after billing is back.
+- Vexo keeps recording which variant devices get, so devices that first get the flag during the pause join as usual, and the results are complete when billing is back.
 - You can edit or delete its flag. Changing the flag's key, variants, or weights stops the experiment, because its devices would move between variants, and its results so far stay. Deleting the flag deletes the experiment.
 
 ## Who's counted
 
-A device takes part when it gets the flag with a variant while the experiment runs and isn't paused: the flag is on, the device matches the flag's targeting, and it falls inside the rollout. Vexo records the device's variant the first time, and counts the device's events from that moment until the experiment stops. A device that loaded flags before you started the experiment joins at its next flag request, such as its next launch or its return to the foreground.
+A device takes part when it gets the flag with a variant while the experiment runs: the flag is on, the device matches the flag's targeting, and it falls inside the rollout. Vexo records the device's variant the first time, and again about once a day while the device keeps requesting flags. It counts the device's events from its first record until the experiment stops. A device that loaded flags before you started the experiment joins at its next flag request, such as its next launch or its return to the foreground.
 
 When you start an experiment, its flag draws each device's variant again, by device, and keeps doing so after the experiment stops. What a device got before the start, or in an earlier experiment on the flag, doesn't decide its variant in the results, though what it saw before can still affect its behavior. Also, identifying a device doesn't change its variant, even a device that you [identified](/react-native-guide/integration#device-identity) before the start. A user's devices can get different variants from then on.
 
@@ -96,9 +97,9 @@ On the **Experiments** page, click **Results** next to a running or stopped expe
 - **Converted** or **Events**: the number of devices that converted, or of events that match the goal.
 - **Conversion rate** or **Events per device**: the variant's observed value.
 - **95% credible interval**: the range that, given the data so far and Vexo's model, holds the variant's true value with about 95% probability. See [How Vexo calculates the results](#how-vexo-calculates-the-results).
-- **Chance to beat control**: the probability that the variant's true value is higher than the control's.
+- **Chance to beat control**: the probability, given the data so far and Vexo's model, that the variant's true value is higher than the control's.
 
-Results use only the data that your app still keeps under [data retention](/settings/data-retention). After an experiment stops, its oldest data drops out, so its results change and then disappear. Note the numbers when you decide. Keep an experiment shorter than your retention period, such as two years with billing. If it runs longer, devices that stopped using your app drop out of the results, while devices still using it stay, because Vexo records a device's variant again about once a day while it keeps requesting flags. Then the variants are no longer compared fairly.
+Results use only the data that your app still keeps under [data retention](/settings/data-retention). After an experiment stops, its oldest data drops out, so its results change and then disappear. Note the numbers when you decide. Keep an experiment shorter than your app's data retention period. If it runs longer, devices that stopped using your app drop out of the results, while devices still using it stay, because Vexo records a device's variant again about once a day while it keeps requesting flags. Then the variants are no longer compared fairly.
 
 For both goals, Vexo treats a higher value as better. If a variant should lower the value, such as a count of a custom error event or a conversion to a cancel screen, look for a low chance to beat the control: at most 100% minus your threshold, such as 5% for a 95% threshold. See [Plan when to decide](#plan-when-to-decide).
 
@@ -118,8 +119,12 @@ Vexo uses Bayesian statistics. For each variant, it models what the variant's tr
 
 - For a conversion goal, the true conversion rate follows a Beta distribution, Beta(½ + conversions, ½ + devices that didn't convert), which starts from the Jeffreys prior, Beta(½, ½). It pulls a variant with few devices toward 50% less strongly than a uniform prior, Beta(1, 1), does.
 
-  Still, when conversions are rare, a variant with far fewer devices than the control can show a chance to beat it above 50% with no conversions of its own: up to about 87% with a 1% weight, below the thresholds in [Plan when to decide](#plan-when-to-decide). In the same setting, a single conversion can push a small variant's chance above every threshold in that table. Read a variant's chance only after it reaches the number of devices you planned.
-- For an event-count goal, the true events per device follows a normal distribution centered on the observed average, with a standard deviation of *s* / √*n*: the standard deviation of the counts across devices, divided by the square root of the number of devices. This is an approximation that holds better as the number of devices grows, which is one reason Vexo waits for 50. Vexo uses each variant's own *s*, but never less than the combined *s* of all the variants that have 50 devices: each variant's spread around its own average, weighted by its number of devices. When events are rare, a variant can have little or no spread of its own, and its own *s* alone would make its average look more certain than it is. If the counts don't vary within any variant, such as when no device triggers the event, Vexo models each variant's events per device as a rate instead: a Gamma distribution with shape ½ + events and rate equal to the number of devices.
+  Still, when conversions are rare, a variant with far fewer devices than the control can show a chance to beat it above 50% with no conversions of its own: up to about 87% with a 1% weight, below the thresholds in [Plan when to decide](#plan-when-to-decide). In the same setting, a single conversion can push a small variant's chance above every threshold in that table. Read a variant's chance only at the end of the period you planned.
+- For an event-count goal, the true events per device follows a normal distribution centered on the observed average, with a standard deviation of *s* / √*n*: the standard deviation of the counts across devices, divided by the square root of the number of devices. This is an approximation that holds better as the number of devices grows, which is one reason Vexo waits for 50. Vexo uses each variant's own *s*, but never less than the combined *s* of all the variants that have 50 devices.
+
+  The combined *s* is the square root of the average of the variants' variances, each around its own average and weighted by its number of devices minus one. When events are rare, a variant can have little or no spread of its own, and its own *s* alone would make its average look more certain than it is.
+
+  If no variant's counts vary, such as when no device triggers the event, Vexo models each variant's events per device as a rate instead: a Gamma distribution with shape ½ + events and rate equal to the number of devices.
 
 Vexo draws 50,000 samples from each variant's distribution. The interval runs from the 2.5th to the 97.5th percentile of the draws, widened if needed to include the observed value, which can fall just outside for a 0% or 100% conversion rate or no events. The interval's low end is never below 0. The chance to beat the control is the share of draws in which the variant is higher, with a tie counting as half. The draws are the same each time for the same data, so the results don't change between page loads unless the data does.
 
