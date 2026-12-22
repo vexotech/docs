@@ -137,7 +137,7 @@ for the UI thread, so frame health sends up to twice as many events as before. S
 ## Turning it off
 
 Performance capture is on by default. To send fewer performance events without a new build, set
-**Performance** to **Off** or **Sample** for the app in **App Settings → Mobile Tracking → Event Tracking**;
+**Performance** to **Off** or **Sample** for the app in **App settings → Mobile Tracking → Event Tracking**;
 Vexo drops those events before storing them, so they aren't billed.
 
 To disable capture in the SDK for a build, pass `performance: false` when you initialize Vexo:
