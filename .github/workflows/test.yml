@@ -1,0 +1,48 @@
+name: Test
+
+# Vercel builds every PR but runs neither the unit tests nor ESLint, so this job does. The job name is the check name
+# to mark as required. The push to main also saves the yarn cache that a PR's first run restores when it leaves
+# yarn.lock unchanged.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a PR cancels its older run. Each push to main gets a group of its own, so none is skipped: a group
+# holds one pending run, and a newer one cancels it even without cancel-in-progress.
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # engines.node in package.json, the version Vercel builds with.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: yarn
+
+      - name: Install dependencies
+        id: install
+        run: yarn install --frozen-lockfile
+
+      - name: Unit tests
+        run: yarn test
+
+      # Lint even when the tests failed, so one run reports both.
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: yarn lint
