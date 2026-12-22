@@ -11,10 +11,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a PR cancels its older run. Each push to main gets a group of its own, so none is skipped: a group
+# holds one pending run, and a newer one cancels it even without cancel-in-progress.
 concurrency:
-  group: test-${{ github.ref }}
-  # A newer push to a PR cancels its older run; every commit on main keeps its own result.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   test:
