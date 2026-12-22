@@ -63,7 +63,45 @@ disableTracking();
 
 **Visual indication** — the SDK does not render a recording indicator, so show your own persistent indicator while tracking is enabled.
 
-**Masking** — captured screenshots are blurred by default (the blur setting in your dashboard, on by default). There is currently no API to mask or exclude an individual view, so keep blurring on for any screen that can show sensitive content.
+### Masking
+
+With `vexo-analytics` X.Y.Z or later, the SDK paints a solid block over masked views in every replay frame, on the device, before the frame is blurred, encoded, or uploaded. Text inputs and images are masked by default, and password and secure inputs are always masked, even inside `<VexoUnmask>`. Other text and web views aren't masked by default. Wrap other sensitive views in `<VexoMask>`. A `<VexoUnmask>` opts its content back out, both from an enclosing `<VexoMask>` and from the defaults:
+
+```jsx
+import { Text } from 'react-native';
+import { VexoMask, VexoUnmask } from 'vexo-analytics';
+import { CreditCardForm } from './CreditCardForm'; // your own component
+
+export function PaymentScreen() {
+  return (
+    <VexoMask>
+      <CreditCardForm />
+      <VexoUnmask>
+        <Text>Last 4: 1234</Text>
+      </VexoUnmask>
+    </VexoMask>
+  );
+}
+```
+
+The `masking` option of `vexo()` changes the defaults: `maskAllTextInputs` and `maskAllImages` (on by default), and `maskAllText` (off by default). For example, to also mask all text:
+
+```js
+vexo('YOUR_API_KEY', { masking: { maskAllText: true } });
+```
+
+Masking needs a native rebuild: an over-the-air JavaScript update doesn't turn it on. Heatmap screenshots aren't masked; the SDK always blurs them on the device. A mask covers everything in its view's rectangle, including content drawn above the view, except a `<VexoUnmask>` inside it. Keep [Blur session replays](/react-native-guide/mobile-settings#blur-session-replays) on until you've checked every screen that shows sensitive content.
+
+To check masking before you turn off blur in your production app, do the following:
+
+1. Create a separate Vexo app.
+2. In that app's **Settings**, under **Mobile Tracking**, make sure that [Enable session replays](/react-native-guide/mobile-settings#enable-session-replays) is selected and that no [replay trigger](/react-native-guide/mobile-settings#replay-triggers) is set, and clear **Blur session replays**.
+3. Make a new development build with `vexo-analytics` X.Y.Z or later, and pass the separate app's API key to `vexo()`. In this build, don't set `sessionReplay: false` or a `sessionReplaySampleRate` below 1.
+4. In the development build, open each screen that shows sensitive content. If your app uses `requireConsent`, call `grantConsent()` first, because the SDK sends nothing before consent.
+5. In the separate app's session replays, open each replay and confirm that a solid block covers the sensitive content.
+6. Set the API key in `vexo()` back to your production app's key, and restore any `sessionReplay` or `sessionReplaySampleRate` option that you removed in step 3.
+
+For the full list of what masking doesn't cover, see the [`vexo-analytics` README on npm](https://www.npmjs.com/package/vexo-analytics#masking).
 
 ## Google Play Data safety form
 
