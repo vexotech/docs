@@ -86,7 +86,7 @@ test('the Apply a cohort section names every card it filters, and what shows eve
   }
   const everyUser = apply.split('\n').find(line => line.includes('shows every user'));
   assert.ok(everyUser, 'a sentence says what shows every user');
-  for (const unfiltered of ['People', 'Session Replays', 'retention milestones']) assert.ok(everyUser.includes(unfiltered), unfiltered);
+  for (const unfiltered of ['People', 'Session replays', 'retention milestones']) assert.ok(everyUser.includes(unfiltered), unfiltered);
 });
 
 test('the cohorts page sends surveys and flags to their own cohort sections', () => {
