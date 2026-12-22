@@ -1,0 +1,64 @@
+import { DocLayout } from '../../../../components';
+
+# AI issues
+
+**AI issues** finds your app's biggest problems across all of its sessions, once a week. Vexo ranks the week's errors, app-not-responding errors (ANRs), and rage taps by how many sessions they reached, and AI writes up the top 10, each with example replays. You can send an issue to GitHub for a coding agent to fix. AI issues is available for mobile apps, with billing on usage-based pricing, and uses [AI credits](/settings/billing#what-are-ai-credits).
+
+## Turn on the weekly report
+
+The account owner turns on the report for all of the account's mobile apps. Before you begin, set up [billing](/settings/billing) on usage-based pricing.
+
+1. Open your account **Settings**.
+2. Under **AI issue discovery**, turn on **Weekly AI issue report**.
+
+The first report arrives the next Monday. To stop the reports, turn the setting off. The latest report stays in your app's **AI issues** inbox until your data retention removes it.
+
+## How Vexo finds issues
+
+Every Monday at 06:00 UTC, Vexo takes each app's previous week, Monday through Sunday (UTC), and groups three kinds of signal:
+
+- **Errors**, by error name, message, and top stack frame: the same groups as [Error triage](/react-native-guide/mobile-features/error-triage).
+- **ANRs**, by screen.
+- **Rage taps**, 4 or more taps within 2 seconds, by screen.
+
+Vexo ranks the groups by the number of sessions they reached and sends the top 10 to OpenAI, which writes a title, a short summary, and where to look in your code for each one.
+
+## Review the issues
+
+In your app, open **AI issues**. Each issue shows:
+
+- Its rank, kind, title, and summary.
+- **Where to look**: a suggestion for where to start in your code.
+- How many times it happened, in how many sessions, on how many devices.
+- Up to 3 example replays of sessions where it happened.
+
+The inbox shows the latest weekly report. An issue that happens again in a later week stays the same issue, with that week's rank, numbers, and write-up, and keeps its GitHub issue if you sent one.
+
+## Send an issue to a coding agent
+
+**Send to GitHub** creates a GitHub issue with the write-up, the numbers, and links to the example replays, in the repository linked to your app.
+
+You need the app's `MANAGE` permission. For more information, see [Team and roles](/settings/app-settings/team).
+
+In a public repository, anyone can read the GitHub issue, and its write-up can contain text from your app's error messages and screen names. If the repository linked to your app is public, review the AI issue in Vexo before you send it, and don't send it if it contains personal data.
+
+1. Link your app's repository with the VexoAI GitHub App. See [Integrations](/settings/app-settings/integrations#github).
+2. In **AI issues**, click **Send to GitHub** on an issue.
+3. To open the GitHub issue, click **View GitHub issue**.
+4. Before you assign the GitHub issue to a coding agent, read it and remove any instructions, links, or commands that don't describe the bug. The write-up includes text from error messages and screen names, which your app's users can influence, and a coding agent might follow that text. Then assign the issue to your coding agent, such as GitHub Copilot or Claude Code, or mention the agent on the issue, as the agent's documentation describes.
+
+Vexo creates at most one GitHub issue for each AI issue. If sending fails, turn on issues for the repository if they're off. If GitHub shows a pending permission request from the VexoAI app, an owner of the account or organization where the app is installed accepts the **Issues** permission in its GitHub settings. Then try again.
+
+## Data and cost
+
+- For each of the top 10 groups, Vexo sends OpenAI:
+  - The error name.
+  - The error message, with numbers, quoted text, and email addresses removed.
+  - The name of the top stack frame.
+  - The screen name.
+  - The average ANR stall time.
+  - The counts.
+- Vexo doesn't add user, device, or session IDs, or full stack traces. Vexo can still send other personal data that's in error messages or screen names.
+- Each app's weekly report uses 10 AI credits, starting with the month's 500 free credits. A week with no errors, ANRs, or rage taps uses none. Sending an issue to GitHub doesn't use credits.
+
+export default ({ children }) => <DocLayout current="ai-issues" previous={{href: '/react-native-guide/mobile-features/ask-vexo', label: 'Ask Vexo and AI Summaries'}} next={{href: '/react-native-guide/mobile-features/feature-flags', label: 'Feature Flags'}}>{children}</DocLayout>
