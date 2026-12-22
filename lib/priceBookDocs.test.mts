@@ -1,7 +1,8 @@
 // Run with `yarn test` (node --test; Node 24 strips the types).
 // The subscription page's price book is customer-facing money math. Each example bill line must use its own
 // usage's free amount and rate from the page's rate tables, equal its overage times that rate, and add up to the
-// total; the export-rows example must follow the export-rows row; the Business prices must agree with each other.
+// total; the export-rows example must follow the export-rows row; the Business prices must agree with each other;
+// and the Billing page's free events and replay prices must match the price book.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,7 +66,7 @@ function source(usage: string, quantity: number): { free: number; rate: string }
 function exampleBill() {
   const bill = section('Example bill');
   const rows = [...bill.matchAll(/^\| (.+?) \| \**(\$[\d,.]+)\** \|$/gm)].map(([, label, usd]) => ({ label, cents: cents(usd) }));
-  const total = rows.find((row) => row.label === '**Total**');
+  const total = rows.find((row) => row.label === '**Total for the period**');
   const bodyRows = bill.split('\n').filter((line) => line.startsWith('| ') && !/^\| (Item|---) /.test(line));
   assert.ok(total && rows.length === bodyRows.length, 'the example bill table is missing or has a line in another shape');
   return { bill, total, lines: rows.filter((row) => row !== total) };
@@ -128,4 +129,14 @@ test('the Free plan bullet uses the free events and replays from their own secti
   const [, events, replays] = must(page.match(/\*\*Free:\*\* ([\d,]+) events and ([\d,]+) session replays a month/), 'the Free plan bullet');
   assert.equal(count(events), firstEventsBand()?.from);
   assert.equal(count(replays), source('session replays', 0).free);
+});
+
+test('the Billing page states the same free events, included replays, and replay rate as the price book', () => {
+  const billing = readFileSync(new URL('../app/settings/billing/docs.mdx', import.meta.url), 'utf8');
+  const [, events] = must(billing.match(/The first \*\*([\d,]+) events each month are free\*\*/), 'the Billing page free events');
+  const [, replays, rate] = must(billing.match(/\*\*([\d,]+) replays per cycle are included free\*\*, then \*\*(\$[\d.]+ per 1,000)\*\*/), 'the Billing page replay prices');
+  const priced = source('session replays', 0);
+  assert.equal(count(events), firstEventsBand()?.from);
+  assert.equal(count(replays), priced.free);
+  assert.equal(rate, priced.rate);
 });

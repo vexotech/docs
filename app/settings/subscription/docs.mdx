@@ -54,7 +54,9 @@ Each request that your app makes for [feature flags](/react-native-guide/mobile-
 
 {/* Restates the meter prices in vexo-api ops/stripe/stripe_usage_meters.py and ExportRowsMeter.TIERS, the ai_credits.* properties in vexo-api application.properties, and the price book in vexo-web src/_utils/pricing.ts (vexotech/vexo-web#591); change them together. */}
 
-Some features are metered too. Each one has a free amount every month. If you add billing, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. Without billing, data exports aren't available, AI features stop when the month's free credits run out, and Vexo shows no new surveys after the free responses. AI credits reset on the first day of each calendar month (UTC), and credits past the free amount are billed on the invoice for the billing period in which you use them. All other usage resets at the start of each billing period.
+Some features are metered too. Each one has a free amount every month. If you add billing, Vexo bills the usage past it monthly, in arrears, at the same prices with or without the Business package. Without billing, data exports aren't available, AI features stop when the month's free credits run out, and Vexo stops showing surveys when the billing period's free survey responses are used up. AI credits reset on the first day of each calendar month (UTC), and credits past the free amount are billed on the invoice for the billing period in which you use them. All other usage resets at the start of each billing period.
+
+The following table lists the free amount and price for each metered feature:
 
 | Usage | Free each month | Then |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ Session summaries, questions through the [MCP server](/settings/mcp-server), and
 
 ### Example bill
 
-A mid-size app on Premium with the monthly Business package, for a billing period that starts on the first day of the month:
+The following example shows what a mid-size app on Premium with the monthly Business package pays for one billing period that starts on the first day of the month:
 
 | Item | Billed |
 | --- | --- |
@@ -88,7 +90,7 @@ A mid-size app on Premium with the monthly Business package, for a billing perio
 | 3 million feature flag requests (2 million past the free 1 million, at $20 per million) | $40.00 |
 | 2,500 survey responses (1,000 past the free 1,500, at $0.03 per response) | $30.00 |
 | Business package, billed monthly | $299.00 |
-| **Total** | **$539.70** |
+| **Total for the period** | **$539.70** |
 
 Amounts are before discounts and tax. The usage and seat lines are on your plan's monthly invoice. The Business package is billed in advance, on its own invoice. Without the Business package, the same app pays $240.70.
 
