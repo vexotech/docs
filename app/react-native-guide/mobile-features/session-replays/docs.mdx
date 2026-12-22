@@ -2,7 +2,7 @@ import { DocLayout, DocImage } from '../../../../components';
 
 # Session replay for React Native and Expo
 
-Vexo records session replays of React Native and Expo apps on iOS and Android with the `vexo-analytics` SDK. Session replay is on by default: once `vexo()` runs, the Vexo SDK records the screen on the device, blurs every frame before it's encoded, and uploads the replay. You watch it in **Session Replays**, lined up with the session's screens, taps, errors, network requests, and console messages.
+Vexo records session replays of React Native and Expo apps on iOS and Android with the `vexo-analytics` SDK. Session replay is on by default: once `vexo()` runs, the Vexo SDK records the screen on the device, blurs every frame before it's encoded, and uploads the replay. You watch it in **Session replays**, lined up with the session's screens, taps, errors, network requests, and console messages.
 
 This page covers what you set up in your app and what you can change in your app's settings. For a tour of what Vexo session replays show, see [Session replays](https://www.vexo.co/session-replays). For websites, see [Web session replays](/web-guide/web-features/session-replays).
 
@@ -67,13 +67,13 @@ Replays that the device never records, or deletes because no trigger fired, aren
 
 ## How do you find a replay?
 
-Open **Session Replays** in your app. Besides the list filters, you can search by sequence, save views, and collect replays in playlists.
+Open **Session replays** in your app. Besides the list filters, you can search by sequence, save views, and collect replays in playlists.
 
 ### Find replays by sequence
 
 Single filters find sessions with an event. A sequence finds sessions where events happened in order, such as "viewed Cart, then tapped Checkout, then hit a payment error."
 
-1. In **Session Replays**, select **Sequence**.
+1. In **Session replays**, select **Sequence**.
 2. Add 2 to 5 steps. Each step is one of these:
    - **Screen**: the user viewed a screen. Use `*` as a wildcard, for example `Product/*`.
    - **Tap on screen**: the user tapped on a screen.
@@ -99,7 +99,7 @@ Everyone on the app sees its saved views. Saving or deleting one needs write acc
 A playlist collects replays to watch later or review with your team.
 
 - To add a replay, open it and select **Add to playlist**. Choose a playlist, or enter a name and select **Create and add**.
-- To watch a playlist, select **Playlists** in **Session Replays**, then the playlist's name. Its replays show in the order you added them; select **All replays** to go back.
+- To watch a playlist, select **Playlists** in **Session replays**, then the playlist's name. Its replays show in the order you added them; select **All replays** to go back.
 - To take a replay out, select **Remove** on its row. To delete a playlist, select the trash icon next to it in **Playlists**.
 
 Everyone on the app sees its playlists, and you can share a playlist's link with your team. Changing a playlist needs write access to the app. An app can have up to 50 playlists of up to 100 replays each. When a replay expires under your [data retention](/settings/data-retention) settings, it leaves its playlists.
