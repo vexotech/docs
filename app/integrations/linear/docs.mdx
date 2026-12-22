@@ -2,7 +2,7 @@ import { DocLayout } from '../../../components';
 
 # Linear
 
-File a Linear issue from a session replay, the way you file a [Jira issue](/settings/app-settings/integrations#jira). Each issue links back to the replay, which teammates who can open your app in Vexo can watch. If you're the app's owner, you can also attach a guest link so that anyone with the link can watch the replay for 30 days.
+File a Linear issue from a session replay, the way you file a [Jira issue](/settings/app-settings/integrations#jira). Each issue links back to the replay, so teammates who can open your app in Vexo can watch it. If you're the app's owner, you can also attach a guest link so that anyone with the link can watch the replay for up to 30 days.
 
 The Linear integration is available on every Vexo plan.
 
@@ -27,10 +27,10 @@ The issue's title is your summary. Its description contains your description, a 
 
 | Problem | Fix |
 | --- | --- |
-| **Test connection** says Linear refused the request, with **check the API key** or **Authentication required** | The key was revoked or copied incorrectly. Create a new key in Linear and save it. |
+| **Test connection** says Linear refused the request, with **check the API key** or **Authentication required** | The key was revoked or copied incorrectly. Create a new key in Linear, then paste it in Vexo and click **Save**. |
 | Vexo says the value isn't a Linear API key | Paste only the key, without spaces or other text. |
 | **Linear has no team with the key** | Check the team key in Linear's team settings. The key's user must be a member of that team. |
-| **Create Linear issue** says Linear isn't connected | Connect Linear in **App settings** first. |
+| **Create Linear issue** says Linear isn't connected | Connect Linear in **App settings** first. See [Connect Linear](#connect-linear). |
 | **Could not reach Linear, so the issue may have been filed** | Linear didn't answer in time, or failed. Check the team in Linear for the issue before you file it again. |
 
 export default ({ children }) => <DocLayout current="linear" previous={{href: '/integrations/segment-source', label: 'Segment as a source'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
