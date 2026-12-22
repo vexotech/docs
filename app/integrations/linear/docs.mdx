@@ -9,7 +9,7 @@ Linear is included on every plan.
 ## Connect Linear
 
 1. In Linear, open **Settings**, go to **Security & access**, and create a personal API key. See [Linear's API guide](https://linear.app/developers/graphql). Issues that Vexo files show this key's user as their creator.
-2. In Vexo, open the app's **Settings**, go to **Linear Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
+2. In Vexo, open **App Settings**, go to **Linear Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
 3. Click **Test connection**. Vexo shows the name of the Linear user that the key belongs to.
 
 To replace the key, paste a new one and click **Save**. To stop filing issues, click **Disconnect**.
@@ -27,8 +27,8 @@ The issue's title is your summary. Its description contains your description, a 
 
 | Problem | Fix |
 | --- | --- |
-| **Test connection** says to check the API key | The key was revoked or copied wrong. Create a new key in Linear and save it. |
-| *Linear has no team with the key* | Check the team key in Linear's team settings. The key's user must be a member of that team. |
-| **Create Linear issue** says Linear isn't connected | Connect Linear in the app's **Settings** first. |
+| **Test connection** says to check the API key | The key was revoked or copied incorrectly. Create a new key in Linear and save it. |
+| **Linear has no team with the key** | Check the team key in Linear's team settings. The key's user must be a member of that team. |
+| **Create Linear issue** says Linear isn't connected | Connect Linear in **App Settings** first. |
 
 export default ({ children }) => <DocLayout current="linear" previous={{href: '/integrations/segment-source', label: 'Segment as a source'}} next={{href: '/integrations/zapier', label: 'Zapier'}}>{children}</DocLayout>
