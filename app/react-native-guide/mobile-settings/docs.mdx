@@ -82,6 +82,6 @@ For how these settings affect your monthly events, see [Turn off or sample event
 
 ## Frame health interval
 
-While your app is in the foreground, the SDK reports frame health, a performance event, every 10 seconds. To send fewer performance events, set **Report frame health every** to a longer interval, from 5 to 60 seconds. This requires `vexo-analytics` 1.14.0 or later. Earlier versions report every 10 seconds.
+While your app is in the foreground, the SDK reports frame health every 10 seconds: one performance event for the JavaScript thread and, from `vexo-analytics` 1.16.0, one more for the native UI thread when it drew frames. To send fewer performance events, set **Report frame health every** to a longer interval, from 5 to 60 seconds. This requires `vexo-analytics` 1.14.0 or later. Earlier versions report every 10 seconds.
 
 export default ({ children }) => <DocLayout current="mobile-settings" previous={{href: '/react-native-guide/mobile-publishing', label: 'Mobile Publishing'}} next={{href: '/migrate/smartlook', label: 'Migrate from Smartlook'}}>{children}</DocLayout>
