@@ -90,7 +90,7 @@ The `masking` option of `vexo()` changes the defaults: `maskAllTextInputs` and `
 vexo('YOUR_API_KEY', { masking: { maskAllText: true } });
 ```
 
-Masking needs a native rebuild: an over-the-air JavaScript update doesn't turn it on. Heatmap screenshots aren't masked; the SDK always blurs them on the device. A mask covers everything in its view's rectangle, including content drawn above the view, except a `<VexoUnmask>` inside it. Keep the blur setting in your dashboard on until you've checked every screen that shows sensitive content. For example, point a development build at a separate Vexo app with blur off, record each of those screens, and confirm that a solid block covers the sensitive content. For the full list of what masking doesn't cover, see the [`vexo-analytics` README on npm](https://www.npmjs.com/package/vexo-analytics#masking).
+Masking needs a native rebuild: an over-the-air JavaScript update doesn't turn it on. Heatmap screenshots aren't masked; the SDK always blurs them on the device. A mask covers everything in its view's rectangle, including content drawn above the view, except a `<VexoUnmask>` inside it. Keep [Blur session replays](/react-native-guide/mobile-settings#blur-session-replays) on until you've checked every screen that shows sensitive content. For example, create a separate Vexo app, clear **Blur session replays** in its **Settings** under **Mobile Tracking**, and pass that app's API key to `vexo()` in a development build. Then record each of those screens and confirm that a solid block covers the sensitive content. For the full list of what masking doesn't cover, see the [`vexo-analytics` README on npm](https://www.npmjs.com/package/vexo-analytics#masking).
 
 ## Google Play Data safety form
 
