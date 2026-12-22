@@ -81,9 +81,11 @@ An erasure removes the following for each of the person's devices:
 - Its session replays, including the recorded files.
 - AI summaries of its sessions, and the comments and share links on those sessions.
 - Its location records.
-- The person's in-app survey responses, the personalized emails that Vexo generated for them, and, when you erase by user ID, their revenue events.
+- Its in-app survey responses.
 - Heatmap screenshots taken on its device model and app version. Vexo can't tell which device uploaded a screenshot, so this can also remove screenshots that other people's devices uploaded; the next visit to the screen on that app version captures it again.
 - The user ID that you set with `identifyDevice`, the device's own identifier, and its traits. The device record stays, without them.
+
+An erasure also removes the personalized emails that Vexo generated for the person and, when you erase by user ID, their revenue events. Vexo erases these even if no device has the user ID.
 
 The erased data stops appearing in your dashboard within a few minutes. You can safely erase the same person again.
 
@@ -100,7 +102,7 @@ An erasure doesn't remove the following:
 - Daily totals that don't identify the person, such as the number of active users per day.
 - Scheduled export files created before the erasure. They're deleted when they pass your retention period.
 - Backups, until they expire. See [Backups](#backups).
-- For a person whose devices Vexo already deleted for inactivity: the copy of their traits, and the daily statistics that count those devices, which stay until they pass the **Daily statistics** period. To have them erased, [contact us](/contact-vexo).
+- For a person whose devices Vexo already deleted for inactivity: the copy of their traits and their download records, which stay until Vexo deletes the app's data, and the daily statistics that count those devices, which stay until they pass the **Daily statistics** period. To have them erased, [contact us](/contact-vexo).
 
 ## Delete an app
 
