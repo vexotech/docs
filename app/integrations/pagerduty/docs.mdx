@@ -52,7 +52,7 @@ Vexo also sends the alert to the app's other destinations, at most once per rule
 ### When no incident opens
 
 1. In the app's **App settings**, check **PagerDuty Integration**. If it shows **Not connected**, copy the **Integration Key** from PagerDuty, paste it, and click **Save**.
-2. Check the service's open incidents. If the rule's incident is still open, PagerDuty added the alert to it instead of opening a new one.
+2. Check the service's incidents, including resolved incidents. If the rule's incident was already open, PagerDuty added the alert to it instead of opening a new one. If the metric recovered at a later hourly check, Vexo already resolved the incident.
 3. Wait for the next hourly check. If PagerDuty didn't answer, Vexo sends the alert again then, if the metric still breaks the rule.
 4. If no incident opens, tell your on-call team that a test incident is coming, and then click **Send test incident**. If PagerDuty refuses the routing key, follow the fix for that message in the table.
 5. If the test says that Vexo sent the test alert, but the service's incidents, including resolved incidents, show no test incident, check in PagerDuty whether the service is disabled or in a maintenance window, or whether an event orchestration suppresses its alerts.
