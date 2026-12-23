@@ -19,7 +19,7 @@ If an alert rule's metric breaks the rule now, tell your on-call team before you
 3. In Vexo, open the app's **App settings**, go to **PagerDuty Integration**, paste the key, and click **Save**. Vexo stores the key encrypted and never shows it again.
 4. Tell your on-call team that a test incident is coming, and then click **Send test incident**. Vexo opens an incident with `info` severity and resolves it right away. The incident appears in PagerDuty and can notify whoever is on call.
 
-If Vexo says that it couldn't reach PagerDuty and that a test incident might have opened, wait a minute and send the test again. When PagerDuty answers, the second test resolves that incident.
+If Vexo says that PagerDuty didn't take the test alert and that a test incident might have opened, wait a minute and send the test again. When PagerDuty takes it, the second test resolves that incident.
 
 To replace the key, paste a new one and click **Save**. To stop sending alerts to PagerDuty, click **Disconnect**. Either way, Vexo first tries to resolve each open incident with the old key, even if the rule's metric still breaks it. If PagerDuty doesn't answer, Vexo keeps the old key connected and asks you to try again in a minute. See [Troubleshooting](#troubleshooting). After you replace the key, the next hourly check opens a new incident with the new key for each rule whose metric still breaks it. Tell your on-call team before you replace the key or disconnect during an ongoing problem.
 
