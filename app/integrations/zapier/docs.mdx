@@ -20,7 +20,7 @@ Webhooks by Zapier needs a paid Zapier plan. See [Zapier's guide to triggering Z
      -d '{ "distinctId": "user@example.com", "event": "zapier_test", "properties": { "plan": "pro" } }'
    ```
 
-5. In Zapier, click **Test trigger**, pick the request, add the Zap's actions, and then publish the Zap. The Zap runs for new events only after you publish it.
+5. After a few minutes, in Zapier, click **Test trigger**, pick the request, add the Zap's actions, and then publish the Zap. The Zap runs for new events only after you publish it.
 
 Vexo sends custom events in batches, as a JSON array. A Catch Hook starts the Zap once for each event in the array, so each Zap run gets one event:
 
@@ -61,8 +61,8 @@ A Catch Hook can't check Vexo's `X-Vexo-API-Token` header or signature, so treat
 
 | Problem | Fix |
 | --- | --- |
-| **Test trigger** finds no request | For custom events, send a custom event after you save the webhook in Vexo, and wait a few minutes: Vexo sends events in batches. For alerts, send the [example alert](#start-a-zap-from-alerts) to the Zapier URL yourself. |
-| The Zap doesn't run for new events or alerts | Check that the Zap is published, and that **Delivers** in Vexo's **Webhook** section is set to the type that the Zap expects. |
+| **Test trigger** finds no request | For custom events, send a custom event after you save the webhook in Vexo, and wait a few minutes: Vexo sends events in batches. If no request arrives, send another custom event. For alerts, send the [example alert](#start-a-zap-from-alerts) to the Zapier URL yourself. |
+| The Zap doesn't run for new events or alerts | Check that the Zap is published, and that **Delivers** in Vexo's **Webhook** section is set to the type that the Zap expects. For alerts, also check that the app has an [alert](/settings/app-settings/alerts) set up and that it has fired. |
 | One Zap run gets several events at once | Check that the trigger event is **Catch Hook**, not **Catch Raw Hook**, and that **Pick off a Child Key** is empty. |
 | A property is missing from the Zap | Zapier lists only the fields of the requests that it caught. Send an event that has the property, and test the trigger again. |
 
