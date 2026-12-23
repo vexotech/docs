@@ -8,12 +8,12 @@ Experiments need no extra code. Your app reads the flag as usual, and Vexo recor
 
 ## Before you begin
 
-- Create a [feature flag](/react-native-guide/mobile-features/feature-flags) with 2 or more [variants](/react-native-guide/mobile-features/feature-flags#variants), and read it in your app.
+- Create a [feature flag](/react-native-guide/mobile-features/feature-flags) with two or more [variants](/react-native-guide/mobile-features/feature-flags#variants), and read it in your app.
 - Make sure the app owner's account has billing (a card on file). See [Billing](/settings/billing).
 
 Experiments measure your mobile app's events. They aren't available for websites.
 
-**Note:** Starting an experiment makes the flag split by device from then on, even after the experiment stops. See [Who's counted](#whos-counted).
+**Note:** Starting an experiment makes the flag assign variants and rollout by device from then on, even after the experiment stops. See [Who's counted](#whos-counted).
 
 ## Create an experiment
 
@@ -26,14 +26,14 @@ Experiments measure your mobile app's events. They aren't available for websites
 5. Click **Create experiment**. It starts as a draft, which records nothing.
 6. Release an app version that reads the flag, and keep the flag's rollout at 0% until the start, so that devices don't switch variants when it starts. For a flag that's already rolled out, see [Who's counted](#whos-counted).
 7. Decide how long to run, how many devices each variant needs, and your threshold. See [Plan when to decide](#plan-when-to-decide).
-8. Click **Start**, and then click **Start experiment** to confirm.
+8. Click **Start**. To confirm, click **Start experiment**.
 9. Make sure the flag is on, and raise its rollout.
 
 ## Plan when to decide
 
 Before you start, settle the goal, how long to run, how many devices each variant needs, and your threshold: the chance to beat the control at which you pick a winner. Then follow these guidelines:
 
-- Pick a winner only at the end of the period you planned, and only if each variant has at least that number of devices by then. If a variant has fewer, set a new end date before you look at the results again, and decide then. The chance moves up and down as data arrives, so stopping the moment it crosses your threshold makes a false winner more likely, and so does continuing to run until it does.
+- Pick a winner only at the end of the period you planned, and only if each variant has at least that number of devices by then. If a variant has fewer, set a new end date from the **Devices** column alone, whatever the chance shows, and decide then. The chance moves up and down as data arrives, so stopping the moment it crosses your threshold makes a false winner more likely, and so does continuing to run until it does.
 - Don't change the goal after you see results.
 - If no variant reaches your threshold at the end, you don't have enough evidence that any variant beat the control: keep the control. That doesn't mean the variants perform the same.
 - A variant whose chance to beat the control is at most 100% minus your threshold likely has a lower value than the control: worse, unless your goal is one you want to lower. See [Read the results](#read-the-results).
@@ -44,7 +44,7 @@ To choose the numbers:
 - **Devices per variant, for a conversion goal**: a common rule of thumb is 16 × *p* × (1 − *p*) / *d*², where *d* is the smallest absolute difference you want to detect, and *p* is halfway between the control's conversion rate and that rate plus *d*. For example, to detect a change from 10% to 12%, *d* is 0.02 and *p* is 0.11, so each variant needs about 16 × 0.11 × 0.89 / 0.02² ≈ 3,900 devices.
 - **Devices per variant, for an event-count goal**: use 16 × *s*² / *d*², where *d* is the smallest difference in events per device that you want to detect, and *s* is the standard deviation of a device's count.
 
-Measure the control's conversion rate, or *s*, over a past period as long as you plan to run the experiment, such as two weeks. Measure it among the eligible devices: the devices that would get the flag at a 100% rollout, which are those on app versions that request flags and that match the flag's targeting, whether or not they reach the screen. Express *d* on the same base: if only some eligible devices reach the screen, scale the difference you expect there by that share. For example, a lift from 10% to 12% among the 25% that reach the screen is a lift from 2.5% to 3% among eligible devices, so *d* is 0.005, and each variant needs about 16 × 0.0275 × 0.9725 / 0.005² ≈ 17,100 devices.
+Measure the control's conversion rate, or *s*, over a past period as long as you plan to run the experiment, such as two weeks. Measure it among the eligible devices: the devices that would get the flag at a 100% rollout, which are those on app versions that request flags and that match the flag's targeting, whether or not they reach the screen. Express *d* on the same base: if only some eligible devices reach the screen, scale the difference you expect there by that share. For example, when that screen is the goal's first step, so devices that don't reach it can't convert, a lift from 10% to 12% among the 25% that reach it is a lift from 2.5% to 3% among eligible devices, so *d* is 0.005, and each variant needs about 16 × 0.0275 × 0.9725 / 0.005² ≈ 17,100 devices.
 
 Either rule assumes a 97.5% threshold, which is the one for two test variants. With that many devices per variant at the end of the period, if the true difference is *d*, there's about an 80% probability that the variant's chance to beat the control is at least 97.5%. For another threshold, multiply the result:
 
@@ -70,7 +70,7 @@ You can also change a running experiment's name and goal. Results always use the
 
 To end an experiment, click **Stop**. The results end at that moment. Stopping doesn't change the flag: each device keeps its variant until you change the flag's variants or weights or start another experiment on it, and you can now change them again. A stopped experiment can't restart. To test again, create a new experiment. To roll out the winning variant, stop the experiment, and then set that variant's weight to 100 and the others' to 0. To give it to every device, also raise the rollout to 100%.
 
-To delete an experiment, click **Delete** next to it, and then click **Delete experiment** to confirm. You can delete a running experiment too. Deleting an experiment deletes its results and, like stopping, doesn't change its flag. Deleting a flag deletes all of its experiments.
+To delete an experiment, click **Delete** next to it. To confirm, click **Delete experiment**. You can delete a running experiment too. Deleting an experiment deletes its results and, like stopping, doesn't change its flag. Deleting a flag deletes all of its experiments.
 
 If the app owner's account no longer has billing, running experiments pause, and you can't open or change experiments until billing is back. While an experiment is paused:
 
@@ -84,11 +84,15 @@ A device takes part when it gets the flag with a variant while the experiment ru
 
 When you start an experiment, its flag draws each device's variant again, by device, and keeps splitting by device after the experiment stops. What a device got before the start, or in an earlier experiment on the flag, doesn't decide its variant in the results, though what it saw before can still affect its behavior. Also, identifying a device doesn't change its variant, even a device that you [identified](/react-native-guide/integration#device-identity) before the start. A user's devices can get different variants from then on.
 
-At the start, a device that already gets the flag can switch to another variant, once. If the rollout is under 100%, an identified device can also start or stop getting the flag. To keep devices from switching variants at the start, start the experiment while the flag's rollout is 0%, and then raise the rollout. For a flag that's already rolled out, choose between the two: lowering the rollout to 0% takes the flag away from every device until the start, while leaving it lets devices switch variants once.
+At the start, a device that already gets the flag can switch to another variant, once. If the rollout is under 100%, an identified device can also start or stop getting the flag. To keep devices from switching variants at the start, start the experiment on a new flag while its rollout is 0%, and then raise the rollout. On a flag that's already rolled out, devices can switch at the start whatever you do with the rollout: lowering it to 0% first only takes the flag away until the start. To avoid any switch, run the experiment on a new flag.
 
-In rare cases, such as a change to the flag's variants right after a stop, on servers whose clocks disagree, a device gets more than one variant. Vexo counts it in the first variant it got, and the results show the number of such devices above the table.
+Rarely, a device gets more than one variant, for example if you change the flag's variants right after you stop the experiment and Vexo's servers disagree on the time. Vexo counts it in the first variant it got, and the results show the number of such devices above the table.
 
-Vexo records the variant when the SDK requests flags, not when a user sees the screen that the flag changes. The SDK requests flags the first time your app reads any flag, so a device can count before it reaches that screen, or without ever reaching it. See [How the SDK loads flags](/react-native-guide/mobile-features/feature-flags#how-the-sdk-loads-flags). Devices on older app versions that read any other flag also get a variant and are counted, even though those versions can't show it. To leave them out, add an **App version** [device condition](/react-native-guide/mobile-features/feature-flags#device-conditions) to the flag. When only some devices reach the screen, the difference between variants is smaller in the results than among the devices that saw it. For a conversion goal, make that screen the first step, so that devices that never reach it can't convert another way. Use a screen that every variant shows, under the same name. Both goals still count every device that got the flag, so plan for more devices than the screen alone would need.
+Vexo records the variant when the SDK requests flags, not when a user sees the screen that the flag changes. The SDK requests flags the first time your app reads any flag, so a device can count before it reaches that screen, or without ever reaching it. See [How the SDK loads flags](/react-native-guide/mobile-features/feature-flags#how-the-sdk-loads-flags).
+
+Devices on older app versions that read any other flag also get a variant and are counted, even though those versions can't show it. To leave them out, add an **App version** [device condition](/react-native-guide/mobile-features/feature-flags#device-conditions) to the flag.
+
+When only some devices reach the screen, the difference between variants is smaller in the results than among the devices that saw it. For a conversion goal, make that screen the first step, so that devices that never reach it can't convert another way. Use a screen that every variant shows, under the same name. Both goals still count every device that got the flag, so plan for more devices than the screen alone would need.
 
 ## Read the results
 
@@ -131,7 +135,7 @@ Vexo draws 50,000 samples from each variant's distribution. The interval runs fr
 
 ## Pricing
 
-Experiments cost nothing extra when the app owner's account has billing. Vexo bills your app's flag requests as usual. See [Feature flags](/react-native-guide/mobile-features/feature-flags#pricing).
+Experiments cost nothing extra. Vexo bills your app's flag requests as usual. See [Feature flags](/react-native-guide/mobile-features/feature-flags#pricing).
 
 ## Limits
 
