@@ -49,6 +49,7 @@ const synonyms: Record<string, string[]> = {
   'a/b test': ['/react-native-guide/mobile-features/experiments'],
   'ab test': ['/react-native-guide/mobile-features/experiments'],
   'a/b testing': ['/react-native-guide/mobile-features/experiments'],
+  'ab testing': ['/react-native-guide/mobile-features/experiments'],
   'split test': ['/react-native-guide/mobile-features/experiments'],
 };
 
