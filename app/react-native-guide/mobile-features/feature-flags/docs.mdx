@@ -165,7 +165,7 @@ A flag can target one saved [cohort](/react-native-guide/mobile-features/cohorts
 
 ### Variants
 
-To split users between versions, add 2 to 20 variants, each with a key and a weight. Weights are percentages of the users who get the flag, and they must add up to 100. Until you start an experiment on the flag, a user gets the same variant, and changing the rollout percentage doesn't move users between variants. After you identify a device, it gets its user's variant, which can differ from the one it had before.
+To split users between versions, add 2 to 20 variants, each with a key and a weight. Weights are percentages of the users who get the flag, and they must add up to 100. Changing the rollout percentage doesn't move anyone between variants. Until you start an experiment on the flag, a user gets the same variant on every device: after you identify a device, it gets its user's variant, which can differ from the one it had before, and if the rollout is under 100%, the device can start or stop getting the flag.
 
 After an [experiment](/react-native-guide/mobile-features/experiments) starts on the flag, the flag assigns variants and rollout by device instead, even after the experiment stops, so a user's devices can get different variants. See [Who's counted](/react-native-guide/mobile-features/experiments#whos-counted). An experiment also limits changes to its flag, and deleting the flag deletes its experiments. See [Manage an experiment](/react-native-guide/mobile-features/experiments#manage-an-experiment).
 
