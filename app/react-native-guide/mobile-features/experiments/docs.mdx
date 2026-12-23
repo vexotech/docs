@@ -57,13 +57,15 @@ Measure the current conversion rate, or *s*, over a past period as long as you p
 - **Your app reads a flag before the screen that the flag changes, such as at launch**: Eligible devices are the devices on app versions that request flags and that match the flag's targeting, whether or not they reach that screen. Scale *d* as described later in this section. The screen can be the goal's first step.
 - **Your app reads flags only on the screen that the flag changes**: Only devices that reach that screen are recorded, so measure the rate and the device count among them, and don't scale *d*. Don't make that screen the goal's first step, because its first view can come before the record: start the goal at the step after it. See [Who's counted](#whos-counted).
 
-- **The rate among eligible devices**: A [funnel](/react-native-guide/mobile-features/dashboard/funnels) of the goal's steps counts the devices that complete them, but its conversion rate counts only the devices that completed its first step. Divide the funnel's completions by the number of eligible devices over the period.
-- **The number of eligible devices**: [Active users](/react-native-guide/mobile-features/dashboard/active-users) shows the total over the period, counting each device once. Multiply it by the share on the app versions that request flags, which [Version adoption](/react-native-guide/mobile-features/dashboard/version-adoption) shows, and allow for the share that the flag's targeting leaves out.
+To measure the rate and the number of eligible devices:
+
+- **The rate among eligible devices**: A [funnel](/react-native-guide/mobile-features/dashboard/funnels) of the goal's steps, with the same conversion window as the goal, counts the devices that complete them, but its conversion rate counts only the devices that completed its first step. Divide the funnel's completions by the number of eligible devices over the period.
+- **The number of eligible devices**: [Active users](/react-native-guide/mobile-features/dashboard/active-users) shows the total over the period, counting each device once. Multiply it by the share on the app versions that request flags, which [Version adoption](/react-native-guide/mobile-features/dashboard/version-adoption) shows, and allow for the share that the flag's targeting leaves out. If your app reads flags only on the screen that the flag changes, count the devices that view that screen instead: a funnel that starts at that screen and continues with the goal's steps shows that count as its first step, and the rate as its conversion rate.
 - **A version that you haven't released yet**: If you add an **App version** condition for a version that you haven't released yet, or this is your app's first flag, no past devices are eligible. Measure the rate, or *s*, among devices on your latest version instead. For the number of eligible devices that a period brings, count only the devices that you expect to update to the new version during the run, because a new version's adoption grows over time.
 
 Express *d* on the same base: if only some eligible devices reach the screen that the flag changes, scale the difference you expect there by that share. For example, suppose that the screen is the goal's first step, so devices that don't reach it can't convert, and 25% of eligible devices reach it. A lift from 10% to 12% among those devices is a lift from 2.5% to 3% among eligible devices. So *d* is 0.005, and each variant needs 16 × 0.0275 × 0.9725 / 0.005² ≈ 17,100 devices for a 97.5% threshold, or about 13,700 for 95%. In the same way, if older app versions that can't show the variants also get the flag, scale *d* by the share of eligible devices on versions that can show them, such as the share on recent versions.
 
-Measuring *s* takes each device's count over the period. If you can't get those counts, use the average number of events per device for *s*². That usually underestimates *s*², often by several times, because some devices use your app much more than others, so treat the result as a minimum. If you can't measure *s*, consider a conversion goal on the same event instead, whether a device triggers it at all, which needs only the rate. For an event that a device triggers at most once, use a conversion goal.
+Measuring *s* takes each device's count over the period. If you can't get those counts, use the average number of events per device for *s*². That usually underestimates *s*², often by several times, because some devices use your app much more than others, so treat the device count that you get as a minimum. If you can't measure *s*, consider a conversion goal that records whether a device triggers the event at all. It needs only the rate. For an event that a device triggers at most once, use a conversion goal.
 
 Either rule assumes a 97.5% threshold, which is the one for two test variants. With that many devices per variant at the end of the period, if the true difference is *d*, there's about an 80% probability that the variant's chance to beat the control is at least 97.5%. For another threshold, multiply the result:
 
@@ -77,7 +79,7 @@ Either rule assumes a 97.5% threshold, which is the one for two test variants. W
 | 9 | 99.44% | 1.5 |
 | 19 | 99.74% | 1.7 |
 
-For a number of test variants between two rows, use the later row's multiplier.
+For a number of test variants between two rows, use the multiplier in the next row down, the row with more test variants.
 
 Each variant gets only its weight's share of the devices inside the rollout. So the period needs to bring about *N* / (rollout × smallest weight above 0) eligible devices, where *N* is the number per variant after the table's multiplier, and the rollout and the weight are fractions. For example, a 50/50 split needs 2 × *N* at a 100% rollout and 4 × *N* at a 50% rollout. After you raise the rollout to the planned percentage in the last step of [Create an experiment](#create-an-experiment), keep it fixed. If you raise it further, the estimate is rough, and devices that join late have less time to convert.
 
@@ -102,7 +104,7 @@ You can still change the flag's rollout and targeting, or turn the flag off. New
 
 You can also change a started experiment's name and goal, whether it's running or stopped. Results always use the current goal, so changing the goal recalculates the results back to the start of the experiment. See [Plan when to decide](#plan-when-to-decide).
 
-To end an experiment, click **Stop**. To confirm, click **Stop experiment**. The results end at that moment. Stopping doesn't change the flag: each device keeps its variant until you change the flag's key, variants, or weights or start another experiment on it. After you stop it, you can change the flag's key, variants, and weights again. A stopped experiment can't restart. To test again, create a new experiment.
+To end an experiment, click **Stop**. To confirm, click **Stop experiment**. The results end at that moment. Stopping doesn't change the flag: each device keeps its variant until you change the flag's key, variants, or weights or start another experiment on it. After you stop it and wait at least one minute, you can change the flag's key, variants, and weights again. A stopped experiment can't restart. To test again, create a new experiment.
 
 To roll out the winning variant:
 
