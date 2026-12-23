@@ -4,7 +4,7 @@ import { DocLayout } from '../../../../components';
 
 An experiment (A/B test) compares the variants of a [feature flag](/react-native-guide/mobile-features/feature-flags) against a goal. Vexo records which variant each device gets, then compares the goal across variants. For each variant, you see its conversion rate or events per device. When there's enough data, you also see a 95% credible interval and, for each variant other than the control, its chance to beat the control. See [Read the results](#read-the-results).
 
-Experiments need no extra code beyond reading the flag. Your app reads the flag as usual, and Vexo records the variant on its servers when the app requests flags.
+Experiments need no extra code beyond reading the flag. Your app reads the flag as usual, and Vexo records the variant on its servers when the app requests flags. If your app reads flags only on the screen that the flag changes, see [Who's counted](#whos-counted) first.
 
 ## Before you begin
 
@@ -48,19 +48,19 @@ Before you start, settle the goal, how long to run, how many devices each varian
 
 To choose the numbers:
 
-- **Chance to beat the control**: a common choice with one test variant is 95%. With *k* test variants (variants other than the control with a weight above 0), require about 100% − 5% / *k* for each, such as 97.5% with two.
-- **Devices per variant, for a conversion goal**: a common estimate, for a 97.5% threshold, is 16 × *p* × (1 − *p*) / *d*². Here *d* is the smallest absolute difference you want to detect, and *p* is halfway between the control's conversion rate and the rate that you want to be able to detect. For example, to detect a change from 10% to 12%, *d* is 0.02 and *p* is 0.11. So each variant needs 16 × 0.11 × 0.89 / 0.02² ≈ 3,900 devices, or about 3,100 for a 95% threshold (see the table later in this section).
-- **Devices per variant, for an event-count goal**: for a 97.5% threshold, use 16 × *s*² / *d*², where *d* is the smallest difference in events per device that you want to detect, and *s* is the standard deviation of a device's count.
+- **Threshold**: A common choice with one test variant is 95%. With *k* test variants (variants other than the control with a weight above 0), require about 100% − 5% / *k* for each, such as 97.5% with two.
+- **Devices per variant, for a conversion goal**: A common estimate, for a 97.5% threshold, is 16 × *p* × (1 − *p*) / *d*². Here *d* is the smallest absolute difference you want to detect, and *p* is halfway between the control's conversion rate and the rate that you want to be able to detect. For example, to detect a change from 10% to 12%, *d* is 0.02 and *p* is 0.11. So each variant needs 16 × 0.11 × 0.89 / 0.02² ≈ 3,900 devices, or about 3,100 for a 95% threshold (see the table later in this section).
+- **Devices per variant, for an event-count goal**: For a 97.5% threshold, use 16 × *s*² / *d*², where *d* is the smallest difference in events per device that you want to detect, and *s* is the standard deviation of the counts across devices.
 
-Measure the control's conversion rate, or *s*, over a past period as long as you plan to run the experiment, such as two weeks. Measure it among the eligible devices: the devices that would get the flag at a 100% rollout. Those are the devices on app versions that request flags and that match the flag's targeting, whether or not they reach the screen that the flag changes. That holds when your app reads a flag before that screen, such as at launch, because the SDK requests flags the first time your app reads any flag. If your app reads flags only on the screen that the flag changes, only devices that reach it are recorded. Then measure the rate and the device count among those devices, and don't scale *d* as described later in this section.
+Measure the current conversion rate, or *s*, over a past period as long as you plan to run the experiment, such as two weeks. Measure it among the eligible devices: the devices that would get the flag at a 100% rollout. Those are the devices on app versions that request flags and that match the flag's targeting, whether or not they reach the screen that the flag changes. That holds when your app reads a flag before that screen, such as at launch, because the SDK requests flags the first time your app reads any flag. If your app reads flags only on the screen that the flag changes, only devices that reach it are recorded. Then measure the rate and the device count among those devices, and don't scale *d* as described later in this section. In that case, don't make that screen the goal's first step, because its first view can come before the record. See [Who's counted](#whos-counted).
 
 - **The rate among eligible devices**: A [funnel](/react-native-guide/mobile-features/dashboard/funnels) of the goal's steps counts the devices that complete them, but its conversion rate counts only the devices that completed its first step. Divide the funnel's completions by the number of eligible devices over the period.
-- **The number of eligible devices**: Start from the devices on the app versions that request flags, which [Version adoption](/react-native-guide/mobile-features/dashboard/version-adoption) shows, and allow for the share that the flag's targeting leaves out.
+- **The number of eligible devices**: [Active users](/react-native-guide/mobile-features/dashboard/active-users) shows the total over the period, counting each device once. Multiply it by the share on the app versions that request flags, which [Version adoption](/react-native-guide/mobile-features/dashboard/version-adoption) shows, and allow for the share that the flag's targeting leaves out.
 - **A version that you haven't released yet**: If you add an **App version** condition for a version that you haven't released yet, or this is your app's first flag, no past devices are eligible. Measure the rate, or *s*, among devices on your latest version instead. For the number of eligible devices that a period brings, count only the devices that you expect to update to the new version during the run, because a new version's adoption grows over time.
 
-Express *d* on the same base: if only some eligible devices reach the screen that the flag changes, scale the difference you expect there by that share. For example, suppose that the screen is the goal's first step, so devices that don't reach it can't convert, and 25% of eligible devices reach it. A lift from 10% to 12% among those devices is a lift from 2.5% to 3% among eligible devices. So *d* is 0.005, and each variant needs 16 × 0.0275 × 0.9725 / 0.005² ≈ 17,100 devices. In the same way, if older app versions that can't show the variants also get the flag, scale *d* by the share of eligible devices on versions that can show them, such as the share on recent versions.
+Express *d* on the same base: if only some eligible devices reach the screen that the flag changes, scale the difference you expect there by that share. For example, suppose that the screen is the goal's first step, so devices that don't reach it can't convert, and 25% of eligible devices reach it. A lift from 10% to 12% among those devices is a lift from 2.5% to 3% among eligible devices. So *d* is 0.005, and each variant needs 16 × 0.0275 × 0.9725 / 0.005² ≈ 17,100 devices for a 97.5% threshold, or about 13,700 for 95%. In the same way, if older app versions that can't show the variants also get the flag, scale *d* by the share of eligible devices on versions that can show them, such as the share on recent versions.
 
-Measuring *s* takes each device's count over the period. If you can't get those counts, use the average number of events per device for *s*². That usually underestimates *s*², often by several times, because some devices use your app much more than others, so plan for more devices than it gives. For an event that a device triggers at most once, use a conversion goal instead.
+Measuring *s* takes each device's count over the period. If you can't get those counts, use the average number of events per device for *s*². That usually underestimates *s*², often by several times, because some devices use your app much more than others, so treat the result as a minimum. If you can't measure *s*, consider a conversion goal on the same event instead, whether a device triggers it at all, which needs only the rate. For an event that a device triggers at most once, use a conversion goal.
 
 Either rule assumes a 97.5% threshold, which is the one for two test variants. With that many devices per variant at the end of the period, if the true difference is *d*, there's about an 80% probability that the variant's chance to beat the control is at least 97.5%. For another threshold, multiply the result:
 
@@ -83,7 +83,7 @@ If the period brings fewer devices, plan a longer run, shorter than your app's d
 In short, to estimate how long to run:
 
 1. Choose your threshold from the number of test variants.
-2. Pick a period of at least a full week, and measure the control's conversion rate, or *s*, among eligible devices over a past period of that length.
+2. Pick a period of at least a full week, and measure the current conversion rate, or *s*, among eligible devices over a past period of that length.
 3. Choose *d*, on the same base.
 4. Work out the devices per variant with the rule for your goal, and multiply by the table's factor for your threshold.
 5. Divide by the rollout times the smallest weight above 0 to get the eligible devices that the period must bring.
@@ -112,7 +112,7 @@ To delete an experiment, click **Delete** next to it. To confirm, click **Delete
 If the app owner's account no longer has billing, you can't open, change, stop, or delete experiments on the **Experiments** page until billing is back. Running experiments keep running in the meantime, and changes to their flags still affect them:
 
 - Their flags keep serving variants, and the events of devices already counted keep counting.
-- Vexo keeps recording which variant devices get, so devices that first get a flag in the meantime join as usual. When billing is back, the results include them, as long as their data is still within your app's [data retention](/settings/data-retention) period.
+- Vexo keeps recording which variant devices get, so devices that first get one of those flags in the meantime join as usual. When billing is back, the results include them, as long as their data is still within your app's [data retention](/settings/data-retention) period.
 - You can edit or delete their flags. Changing a flag's key, variants, or weights stops its experiment, because its devices would move between variants. Its results so far stay. Deleting a flag deletes its experiments.
 
 ## Who's counted
@@ -123,9 +123,9 @@ When you start an experiment, its flag assigns each device's variant again, by d
 
 At the start, a device that already gets the flag can switch to another variant. For up to a minute, it can switch back and forth before it settles. If the rollout is under 100%, an identified device can also start or stop getting the flag.
 
-To keep devices from switching variants at the start, start the experiment on a new flag while its rollout is 0%, wait at least one minute, and then raise the rollout. On a flag that's already rolled out, devices can switch at the start regardless of the rollout: lowering it to 0% first only takes the flag away until the start.
+To keep devices from switching variants at the start, start the experiment on a new flag while its rollout is 0%, wait at least one minute, and then raise the rollout. On a flag that's already rolled out, devices can switch at the start regardless of the rollout: lowering it to 0% first takes the flag away until you raise the rollout again, and devices can still get a different variant than before.
 
-Rarely, a device gets more than one variant, for example if you change the flag's variants right after you stop the experiment and Vexo's servers disagree on the time. Vexo counts it in the first variant it got, and the results show the number of such devices above the table.
+Rarely, a device gets more than one variant, for example if you change the flag's variants right after you stop the experiment and Vexo's servers disagree on the time. Vexo counts it in the first variant it got, and the results show the number of such devices after their dates.
 
 Vexo records the variant when the SDK requests flags, not when a user sees the screen that the flag changes. The SDK requests flags the first time your app reads any flag, so a device can count before it reaches that screen, or without ever reaching it. See [How the SDK loads flags](/react-native-guide/mobile-features/feature-flags#how-the-sdk-loads-flags).
 
@@ -133,7 +133,7 @@ Vexo counts a device's events from its first record, and an event's time comes f
 
 Devices on older app versions that read any other flag also get a variant and are counted, even though those versions can't show it. To leave them out, before you start, add an **App version** [device condition](/react-native-guide/mobile-features/feature-flags#device-conditions) to the flag.
 
-When only some devices reach the screen, the difference between variants is smaller in the results than among the devices that saw it. For a conversion goal, make that screen the first step, so that devices that never reach it can't convert another way. Use a screen that every variant shows, under the same name. Both goals still count every device that got the flag, so plan for more devices than the screen alone would need.
+When only some devices reach the screen, the difference between variants is smaller in the results than among the devices that saw it. For a conversion goal, make that screen the first step, so that devices that never reach it can't convert another way. Use a screen that every variant shows, under the same name. Both goal types still count every device that got the flag, so plan for more devices than the screen alone would need.
 
 ## Read the results
 
