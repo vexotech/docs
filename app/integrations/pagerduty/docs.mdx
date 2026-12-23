@@ -1,0 +1,115 @@
+import { DocLayout } from '../../../components';
+
+# PagerDuty
+
+Page your on-call team when an alert fires. Vexo sends each alert to a service in your own PagerDuty account through the PagerDuty Events API v2. When an alert rule fires, Vexo opens an incident, and when the metric recovers, Vexo resolves it. PagerDuty gets the alerts of the app's turned-on alert rules only. To set up alert rules, see [Alerts and anomaly detection](/settings/app-settings/alerts).
+
+The PagerDuty integration is available on every Vexo plan.
+
+On this page:
+
+- An *alert rule* is one alert that you turn on in **Alerts** or **Anomaly alerts & digests**. Its metric *breaks* the rule when the alert would fire.
+- A *trigger* is the event that opens an incident or adds to the open one, and a *resolve* is the event that closes it.
+- *Doesn't answer* means that PagerDuty doesn't respond or responds with a temporary error.
+
+## Connect PagerDuty
+
+Each app has its own PagerDuty connection. To connect, replace, or disconnect PagerDuty, or to send a test incident, you need the `MANAGE` permission on the app. See [What each permission allows](/settings/app-settings/team#what-each-permission-allows).
+
+If an alert rule's metric breaks the rule now, tell your on-call team before you connect. The first hourly check after you connect opens an incident for each turned-on rule whose metric breaks it, even if the rule already sent its alert in the last 6 hours.
+
+1. In PagerDuty, open the service that should get the alerts, go to **Integrations**, and add the **Events API V2** integration. See [Create a Generic Events API integration](https://docs.pagerduty.com/incident-management/services/services-and-integrations#create-a-generic-events-api-integration) in PagerDuty's docs.
+2. Copy the integration's **Integration Key**. It has 32 letters and digits.
+3. In Vexo, open the app's **App settings**, go to **PagerDuty Integration**, paste the key into **Integration key**, and click **Save**. **PagerDuty Integration** shows **Connected**. Vexo stores the key encrypted and never shows it again.
+4. Tell your on-call team that a test incident is coming, and then click **Send test incident**. Vexo opens an incident with `info` severity and resolves it right away. The incident appears in PagerDuty and can notify whoever is on call. When the test works, Vexo says that it sent a test alert to PagerDuty and resolved it. For any other result, see [Test results](#test-results).
+
+To send several apps to the same PagerDuty service, connect each app with the same integration key: for each app, start at step 2. Each incident's source is the app's name.
+
+## Replace the key or disconnect
+
+When you replace the key or disconnect, Vexo first tries to resolve each open incident with the old key, even if the rule's metric still breaks it. Tell your on-call team before you do either during an ongoing problem.
+
+- To replace the key, paste the new key into **New integration key**, and click **Save**. The next hourly check opens a new incident with the new key for each rule whose metric still breaks it.
+- To stop sending alerts to PagerDuty, click **Disconnect**, and then click **Disconnect** again to confirm.
+
+If PagerDuty doesn't answer, Vexo keeps the old key connected and asks you to try again in a minute. See [Troubleshooting](#troubleshooting).
+
+## How incidents work
+
+- **One open incident per alert rule.** When a rule fires, Vexo opens an incident for that rule. If a later hourly check finds that the metric still breaks the rule while its incident is open, PagerDuty adds the trigger to the open incident instead of opening a new one.
+- **Severity.** A threshold alert opens an incident with `error` severity. An anomaly alert opens one with `warning` severity. If your PagerDuty service sets urgency from alert severity, `error` incidents are high urgency, and `warning` and `info` incidents, including the test incident, are low urgency.
+- **Contents.** The incident's summary is the alert's message, its source is the app's name, and its custom details carry the same fields as the [JSON that a webhook receives for an alert](/settings/app-settings/alerts#how-vexo-sends-alerts). The incident has an **Open in Vexo** link to the app.
+- **The incident follows the metric.** Vexo checks alerts every hour. While PagerDuty is connected, Vexo checks each rule at every hourly check, even during the rule's 6-hour cooldown. At the first check where the metric no longer breaks the rule, Vexo resolves the rule's incident. A check that can't read the metric, for example because an anomaly rule doesn't have enough history, neither opens nor resolves an incident. If a later check finds that the metric breaks the rule again, Vexo opens a new incident.
+- **Metric windows.** Each threshold metric covers a window, such as errors in the last hour, crash-free sessions in the last 24 hours, or D1 retention over the last 30 days of new users. An incident can stay open that long after you fix the cause, and each hourly check until then sends another trigger. See [Set up threshold alerts](/settings/app-settings/alerts#set-up-threshold-alerts).
+- **Anomaly rules.** An anomaly rule compares yesterday's value, in UTC, with the days before it, so its reading changes once a day. Its incident stays open until at least the first hourly check after midnight UTC, and each hourly check until then sends another trigger. See [Set up anomaly alerts](/settings/app-settings/alerts#set-up-anomaly-alerts).
+- **Resolving in PagerDuty.** If you resolve the incident in PagerDuty while the metric still breaks the rule, Vexo opens a new one at the next hourly check. To keep one incident open while you work on the problem, acknowledge it instead, unless your service re-triggers acknowledged incidents after a timeout. To stop the incidents, turn the alert off, and click **Save** on that alert. Turning the alert off also stops it on every other destination.
+- **Rule changes.** When you turn an alert off and save it, remove a custom event alert, or change the event that a custom event alert watches, Vexo resolves the rule's incident right away. After you change the event, the next hourly check opens a new incident if the new event's count breaks the rule. If you change only the threshold or sensitivity, the next hourly check resolves the incident if the metric no longer breaks the rule.
+- **Deleted apps.** When you delete an app, Vexo stops sending triggers for it and, at the next hourly check, resolves each of its open incidents, whatever the metric.
+- **Retries.** Vexo sends an unanswered trigger again at the next hourly check if the metric still breaks the rule, and an unanswered resolve again at later hourly checks until PagerDuty answers. Vexo doesn't send an event that PagerDuty rejected again. See [Troubleshooting](#troubleshooting).
+
+Vexo also sends the alert to the app's other destinations, at most once per rule in 6 hours. See [How Vexo sends alerts](/settings/app-settings/alerts#how-vexo-sends-alerts). PagerDuty is one more destination, not a replacement.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| **Save** says to paste the 32-character integration key | Copy the **Integration Key** of an **Events API V2** integration. A user API key or a service ID doesn't work. |
+| **Send test incident** doesn't say that it sent a test alert and resolved it | See [Test results](#test-results). |
+| Removing a custom event alert says to try again in a minute | PagerDuty didn't answer the resolve of the alert's open incident, or the alert was sending a trigger then, so Vexo keeps the alert. Try again in a minute, and if it keeps failing, see [When a custom event alert can't be removed](#when-a-custom-event-alert-cant-be-removed). |
+| Replacing the key or disconnecting says to try again in a minute | PagerDuty didn't answer the resolve of an open incident, so Vexo keeps the old key. Try again in a minute, or later if PagerDuty still isn't answering. |
+| An incident stays open after you turn an alert off or delete the app | PagerDuty hasn't answered the resolve yet, so Vexo sends it again at every hourly check, starting at the next one for a deleted app. If PagerDuty rejected the resolve, resolve the incident in PagerDuty. |
+| An incident stays open after you remove a custom event alert | PagerDuty rejected the resolve, or the alert was sending a trigger when you removed it and PagerDuty didn't answer the resolve. Vexo has no alert left to send the resolve from, so resolve the incident in PagerDuty. |
+| An incident stays open after you change the event that a custom event alert watches | PagerDuty didn't answer the resolve when you saved, so Vexo sends it again at each hourly check where the new event's count doesn't break the rule. If PagerDuty rejected the resolve, resolve the incident in PagerDuty. |
+| An incident stays open after you replace the key or disconnect PagerDuty | PagerDuty rejected the old key's resolve, or an alert sent a trigger with the old key while Vexo was resolving the old key's incidents. Resolve the incident in PagerDuty. |
+| An incident stays open, and **PagerDuty Integration** shows **Not connected**, but no one clicked **Disconnect** | Vexo can't read the stored key, so it can't send the resolve. See [When Vexo can't read the key](#when-vexo-cant-read-the-key). |
+| An incident stays open after the metric recovers | Vexo resolves the incident at the first hourly check whose reading no longer breaks the rule. For metric windows and anomaly rules, see [How incidents work](#how-incidents-work). |
+| An alert fires, but no incident opens in PagerDuty | Follow the steps in [When no incident opens](#when-no-incident-opens). |
+
+PagerDuty rejects an event when, for example, someone deleted the service's integration. The integration's incidents stay on the service, and Vexo doesn't send a rejected resolve again.
+
+### Test results
+
+| Vexo says | Fix |
+| --- | --- |
+| Sent a test alert to PagerDuty and resolved it | Nothing to fix: the connection works. |
+| Sent a test alert to PagerDuty, but it didn't take the resolve: resolve the test incident there | Resolve the test incident in PagerDuty. |
+| PagerDuty didn't take the test alert: try again in a minute | PagerDuty didn't answer. Wait a minute, and then send the test again. |
+| PagerDuty didn't take the test alert: try again in a minute. If a test incident opened, the next test resolves it | A test incident might be open. Wait a minute, and then send the test again: when PagerDuty takes it, Vexo resolves that incident. |
+| PagerDuty refused the routing key | The routing key is the integration key. Usually, someone deleted the integration or the key has a typo: see [When PagerDuty refuses the key](#when-pagerduty-refuses-the-key). |
+| Vexo can't read the stored routing key: paste it again | See [When Vexo can't read the key](#when-vexo-cant-read-the-key). |
+
+### When PagerDuty refuses the key
+
+1. In PagerDuty, open the service, and go to **Integrations**.
+2. If the tab no longer lists the **Events API V2** integration, follow [Connect PagerDuty](#connect-pagerduty) from step 1. Otherwise, follow it from step 2.
+
+### When a custom event alert can't be removed
+
+If removing a custom event alert keeps saying to try again in a minute, PagerDuty isn't answering the resolve of the alert's open incident.
+
+1. Turn the alert off, and click **Save** on that alert. A turned-off alert sends nothing, and Vexo keeps sending its resolve every hour.
+2. Try removing the alert again later. Each try sends the resolve again, and the alert is removed once PagerDuty answers.
+
+Resolving the incident yourself in PagerDuty doesn't let you remove the alert sooner.
+
+### When Vexo can't read the key
+
+If **PagerDuty Integration** shows **Not connected**, but no one clicked **Disconnect**, Vexo can't read the stored key. It can't send triggers or resolves until you connect again.
+
+1. In PagerDuty, copy the **Integration Key** that you connected before.
+2. In Vexo, paste it into **Integration key**, and click **Save**.
+
+The next hourly check sends the resolves that Vexo still owes: for a turned-off alert, for a custom event alert whose new event doesn't break it, and for an alert whose metric recovered. If you connect a different integration instead, or for a removed custom event alert, resolve the open incidents in PagerDuty.
+
+### When no incident opens
+
+1. In the app's **App settings**, check **PagerDuty Integration**. If it shows **Not connected**, copy the **Integration Key** from PagerDuty, paste it into **Integration key**, and click **Save**.
+2. Check the service's incidents, including resolved incidents. If the rule's incident was already open, PagerDuty added the trigger to it instead of opening a new one. If the metric recovered at a later hourly check, Vexo already resolved the incident.
+3. Wait for the next hourly check. If PagerDuty didn't answer, Vexo sends the trigger again then, if the metric still breaks the rule.
+4. If no incident opens, tell your on-call team that a test incident is coming, and then click **Send test incident**. For what each result means, see [Test results](#test-results).
+5. If the test says that Vexo sent the test alert, but the service's incidents, including resolved incidents, show no test incident, check the service's alerts as well. Then check these settings in PagerDuty:
+   - The service is disabled or in a maintenance window.
+   - An event orchestration suppresses the service's alerts.
+   - [Auto-Pause Incident Notifications](https://docs.pagerduty.com/ai-automation/aiops/noise-reduction/auto-pause-incident-notifications) paused the alert. Auto-pause opens no incident for an alert that resolves within its pause window, as the test alert does.
+
+export default ({ children }) => <DocLayout current="pagerduty" previous={{href: '/integrations/attribution', label: 'Install attribution'}} next={{href: '/settings/account-settings', label: 'Account Settings'}}>{children}</DocLayout>
