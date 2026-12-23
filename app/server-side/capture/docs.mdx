@@ -4,13 +4,13 @@ import { DocLayout } from '../../../components/DocLayout';
 
 Send events and identifies from your backend: purchases, renewals, refunds, background jobs, anything that your app's SDK can't see. Server events go to the same Vexo app as your mobile and web events, and they belong to the same people.
 
-You can call the HTTP API directly, or use the Node.js or Python SDK, which batch and retry for you.
+You can call the [HTTP API](#http-api) directly from any language, or use an [SDK](#sdks) for Node.js, Python, or Go, which batches and retries for you.
 
 ## How server events work
 
 - **People.** Every message names a person with a `distinctId`. Use the same ID that you pass to `identifyDevice()` in your app, such as the user's email or account ID. Vexo keeps one server device for each distinct ID in each app, identified with that ID, so server events and traits belong to the same person as the app installs identified with it. In **People**, that device shows as **Server**.
-- **Exact IDs.** Distinct IDs match exactly, including case and accents: `CaseUser` and `caseuser` are two server devices, and so are `jose` and `josé`. Send each person's ID the same way every time.
-- **Custom events.** A server event is a custom event: it appears in your custom events, dashboards, and funnels like one that `customEvent()` sends, with the route `server`.
+- **Matching IDs.** Each distinct ID, with surrounding whitespace removed, gets its own server device: `CaseUser` and `caseuser` are two server devices, and so are `jose` and `josé`. In **People**, IDs that differ only in the case of ASCII letters are one person, but IDs that differ in accents aren't. Send each person's ID the same way every time.
+- **Custom events.** A server event is a custom event: it appears in your custom events, dashboards, and funnels like one that `customEvent()` sends, with the route `server`. A funnel follows each device on its own, and server events belong to the person's server device, so a funnel step that's a server event follows only other server events, not app events.
 - **No session or location.** A server event isn't part of a session or a replay, has no location (the request comes from your server, not the user's device), and doesn't count as an online user.
 - **Mobile event store.** Server events are stored with your app's mobile events. Web dashboards don't show them yet.
 - **Billing.** Each server event that Vexo stores counts toward your [usage](/settings/usage-limits#what-counts-toward-your-usage), your app's [events cap](/settings/usage-limits#per-app-usage-caps), and the free-plan limit, exactly like an event from the SDK. Identifies don't count.
@@ -53,15 +53,15 @@ curl -X POST 'https://api.vexo.co/v1/capture' \
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `distinctId` | Yes | The person's ID: a string of up to 200 characters, matched exactly. |
+| `distinctId` | Yes | The person's ID: a string of up to 200 characters, matched exactly after surrounding whitespace is removed. |
 | `event` | Yes | The event name: a string of up to 255 characters. |
 | `properties` | No | A JSON object of event properties. |
 | `timestamp` | No | When the event happened: epoch milliseconds (a fraction is dropped), or an ISO 8601 date-time with an offset (`Z` or `+02:00`). It can't be earlier than 2000-01-01. Defaults to the time Vexo receives the event. |
-| `messageId` | No | A unique string for the message. Send it so that a retried message is stored once. |
+| `messageId` | No | A unique string for the message. Send it so that a retried message is stored once. Without one, Vexo stores only one of the messages for a distinct ID that have the same event, properties, and timestamp to the millisecond within about 5 days, and still counts the others as accepted; two identical messages without a `timestamp` in one request usually get the same millisecond. |
 
 ### Identify a person
 
-Merges traits into the person. A trait set to `null` is removed.
+Merges traits into the person's server device, and a trait set to `null` is removed from it. In **People**, each trait shows the value that any of the person's devices wrote most recently, so an identify that repeats a value the server device already holds, or that clears a trait that only an app install set, doesn't change what People shows.
 
 **Endpoint:** `POST /v1/identify`
 
@@ -77,7 +77,7 @@ curl -X POST 'https://api.vexo.co/v1/identify' \
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `distinctId` | Yes | The person's ID: a string of up to 200 characters, matched exactly. |
+| `distinctId` | Yes | The person's ID: a string of up to 200 characters, matched exactly after surrounding whitespace is removed. |
 | `traits` | No | A JSON object of traits. |
 
 ### Send a batch
@@ -126,18 +126,18 @@ A request that Vexo accepts returns `200` with a result for its messages. Every 
   - The event is over the size limit (see [Limits](#limits)).
 - **`failed`**: messages that Vexo couldn't store because of a temporary error, such as a database timeout for that person. Retry them with backoff and the same `messageId`. The other messages of the request aren't affected.
 
-Errors that fail the whole request return the same envelope with `success: false`. Except after a `5xx`, Vexo stored none of the request's messages:
+Errors that fail the whole request return the same envelope with `success: false`, except some `5xx` responses, whose body isn't JSON (it can be HTML, plain text, or empty). Except after a `5xx`, Vexo stored none of the request's messages:
 
 | Status | Meaning | Retry? |
 | --- | --- | --- |
-| `400` | The body isn't valid JSON, `/v1/batch` has no `batch` array, or the batch is empty or has more than 500 messages. | No |
+| `400` | The body isn't valid JSON or exceeds the parser's limits (JSON nested more than about 500 levels deep, a number with more than 1,000 digits, or a property name longer than 50,000 bytes in UTF-8), `/v1/batch` has no `batch` array, or the batch is empty or has more than 500 messages. | No |
 | `401` | The `X-Api-Key` header is missing or the key isn't valid. | No |
 | `406` | The app reached its events cap, or your account reached its event limit. See [Usage and Limits](/settings/usage-limits). | No |
 | `413` | The body is over 5 MB. Send fewer messages in each batch. | No |
 | `429` | The app sent more than 1,200 requests in a minute. Wait for the number of seconds in the `Retry-After` header. | Yes |
 | `5xx` | A temporary server error. Messages that were already stored are deduplicated on retry by `messageId`. | Yes, with backoff |
 
-When you retry, send the same messages with the same `messageId` values. Vexo stores a message ID once within 5 days, so a retry never double-counts.
+When you retry, send the same messages with the same `messageId` values. Vexo stores a message ID once within about 5 days (at least 4 days and 23 hours), so a retry in that time never double-counts.
 
 ### Limits
 
@@ -149,22 +149,100 @@ When you retry, send the same messages with the same `messageId` values. Vexo st
 | Event name | 255 characters |
 | Event properties | 65,514 characters, measured as compact JSON (65,536 for the stored event, minus the 22 characters of the `server` route that Vexo adds) |
 | `distinctId` | 200 characters |
+| Traits | 50 keys on each server device; a later new key is ignored. A key longer than 255 characters, and the key `$identity`, are ignored, and a string value longer than 1,024 characters is cut to 1,024. None of these is reported in `dropped`. |
 | Timestamps | No earlier than 2000-01-01. A timestamp more than 1 hour ahead of the server's clock is set to the time Vexo receives the event. |
 
-## Node.js
+## SDKs
 
-The `vexo-node` package works on Node.js 18 or later and has no dependencies. It queues messages, sends them in batches when 100 are queued or every 10 seconds, retries network errors, `429`, and `5xx` responses (and the messages in `failed`) with exponential backoff, and keeps each request under 5 MB.
+Each SDK queues your messages in memory and sends them to `/v1/batch` in the background, so a `capture` or `identify` call never waits for the network. All of them follow the same rules for batching, retries, and shutdown, described in [How the SDKs send messages](#how-the-sdks-send-messages), and none of them has runtime dependencies.
+
+| Language | Package | Requires |
+| --- | --- | --- |
+| [Node.js](#nodejs), Bun, Deno, and edge runtimes | `vexo-node` on npm | Node.js 18 or later, Bun, Deno, or an edge runtime |
+| [Python](#python) | `vexo-python` on PyPI | Python 3.8 or later |
+| [Go](#go) | `github.com/vexotech/vexo-go` | Go 1.21 or later |
+
+Copy your app's API key from the app's [settings](/settings/app-settings/app-general-information), and read it from an environment variable or your secret store. It's the same key that your app SDK uses; see [Security](#security).
+
+### Options
+
+Every SDK takes the same options, spelled in its language's style: `flushAt` in Node.js, `flush_at` in Python, and `FlushAt` in Go. Durations are milliseconds in Node.js, seconds in Python, and a `time.Duration` in Go.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `host` | `https://api.vexo.co` | API base URL. |
+| `flushAt` | `100` | Send a batch when this many messages are queued (1 to 500). |
+| `flushInterval` | 10 seconds | Send whatever is queued this often. A value of `0` turns the timer off, so messages go out only at `flushAt`, on flush, and on shutdown. |
+| `maxRetries` | `3` | Retries for network errors, timeouts, `429`, and `5xx` responses. |
+| `maxQueueSize` | `10000` | Messages kept in memory. When the queue is full, new messages are dropped. |
+| `timeout` | 10 seconds | Timeout of each request. Go bounds the whole request. Python bounds each network operation, such as connecting or one read of the response, so a response that arrives slowly can take longer. `vexo-node` bounds the request until the response headers arrive, but not the reading of the response body. |
+| `shutdownTimeout` | 10 seconds | How long shutting down keeps sending. |
+| `onError` | Log the error | Called with send failures and messages that Vexo dropped, and, except in Go, with an error for each message that the SDK couldn't queue. |
+
+In Go, a zero or negative value works differently; see [Go](#go).
+
+### How the SDKs send messages
+
+This section applies to every SDK.
+
+- **Batches.** The SDK sends a batch when the queue reaches `flushAt` messages, and whatever is queued every `flushInterval`. A request holds at most 500 messages and 5 MB. The SDK never splits one message across requests.
+- **Checks when you queue a message.** The SDK doesn't queue a message that has no distinct ID (or a capture without an event name), that's over 5 MB, or that arrives when the queue is full. It also drops a message that it can't encode as JSON, such as one with a circular reference, and a message with a `NaN` or infinite number anywhere in it (in Python, a `float` or `Decimal`): the API rejects a whole batch that holds one of those numbers, and sending `null` instead would change your data without telling you. The SDK reports each of these as an error that has only a description, and the rest of the queue isn't affected. The SDK doesn't check the API's parser limits: a message nested more than about 500 levels deep, with a number of more than 1,000 digits (in Python, an `int` longer than Python's `int_max_str_digits` limit, 4,300 digits by default in 3.8.14, 3.9.14, 3.10.7, and 3.11 or later, can't be encoded, so it's dropped when you queue it), or with a property name longer than 50,000 bytes in UTF-8, fails its whole batch with a `400`.
+- **Values.** Every SDK sends date-times, dates, decimals, and UUIDs in properties and traits the same way, at any depth, so that a value reads the same in Vexo whichever SDK sent it (in Node.js, except an object that encodes itself with `toJSON()`, such as a decimal.js or Prisma `Decimal`, which can be sent in exponent notation such as `"1.5e-7"`; in Go, except a `time.Time` inside a struct or a typed map or slice, and a type that encodes itself, such as a decimal; see [Go](#go)):
+  - A date-time is a string in UTC with milliseconds and `Z`, such as `2026-11-07T12:00:00.123Z`. A date-time with an offset is converted to UTC, and one without a time zone, such as Python's naive `datetime`, is read as UTC.
+  - A date without a time of day, such as Python's `date`, is `YYYY-MM-DD`.
+  - An arbitrary-precision decimal, such as Python's `Decimal`, is a string in plain decimal notation with all of its digits, never in scientific notation: `Decimal("1.5E-7")` is `"0.00000015"`. A number stays a JSON number: in Python, an `int` or a `float`.
+  - A UUID is sent as a string.
+- **Values that differ by SDK.** A string that isn't valid Unicode is still sent: Go replaces each byte that isn't part of valid UTF-8 with `U+FFFD`, and Node.js and Python send a lone surrogate as a `\uXXXX` escape, which JSON allows. Python sends any other value that JSON has no type for as its `str()`, including a NumPy `datetime64`, which arrives as a string such as `"2026-11-07T12:00:00.123"` without a `Z` (convert one with `pd.Timestamp(value)` first), and a NumPy number other than `float64`, such as an `int64` or a `float32` `NaN`, which arrives as a string such as `"5"` or `"nan"`; convert one with `.item()` first. pandas `NaT` in `properties` or `traits` is sent as the string `"NaTZ"`. Node.js sends a boxed `new Number(NaN)` as `null`. In `vexo-node` 0.1.0, an invalid `Date` in `properties` or `traits` is also sent as `null`.
+- **Message IDs.** The SDK gives each message a random UUID `messageId` when you queue it, and sends the same ID and body on every retry, so Vexo stores the message once. When your code can send the same event twice, such as from a retried job, pass your own message ID that's unique to that event, such as the event name plus the order ID (`order_paid:1234`). Vexo keeps a message ID for about 5 days (at least 4 days and 23 hours), and stores only the first message with a given ID.
+- **Timestamps.** The SDK sends the message's `timestamp` (a date-time, or in Node.js and Python a number, whose fraction is dropped; in Python, an `int` or a `float`, so a NumPy `int64` is sent as a string, which Vexo drops) as integer epoch milliseconds. It defaults to the time that you call `capture`. Node.js and Python also take an ISO 8601 string with an offset, which they send unchanged. `vexo-python` converts a `datetime` timestamp through a floating-point number, so it can send it 1 millisecond early; pass epoch milliseconds to avoid that.
+- **Retries.** The SDK retries a request that fails with a network error, a timeout, `429`, or `5xx`, up to `maxRetries` times. The wait before a retry starts at 1 second and doubles with each retry, up to 30 seconds; the SDK waits a random time between half and all of it. When the response has a `Retry-After` header, the SDK waits that many seconds instead, up to 60. The SDK doesn't retry any other `4xx`, such as `400`, `401`, `406`, or `413`: it reports the status and the batch's messages, and moves on to the next batch. A response whose body breaks off or times out works differently in each SDK. `vexo-go` treats it as a network error whatever its status: it retries it, and then reports it with `Status` 0. `vexo-python` doesn't retry a response whose body breaks off (`http.client.IncompleteRead`), or a `4xx` or `5xx` whose body times out or whose connection resets: it reports the batch's messages without a status. `vexo-node` reports the batch's messages without a status when the body of a status that it doesn't retry breaks off, and counts a `200` whose body breaks off as accepted: it doesn't retry or report it, so a message that the body listed in `dropped` or `failed` is lost without a report.
+- **Circuit breaker.** After a batch uses up its retries, later batches get a single attempt each until a request succeeds, which restores the normal retries. An unreachable API doesn't hold up your process.
+- **Dropped and failed messages.** After a `200`, the SDK reports each message in [`dropped`](#responses) with the API's reason and never sends it again. It resends only the messages in `failed`, with the same `messageId` and the same backoff, and the resends count against the batch's `maxRetries`. If they still fail, it reports them the same way as dropped messages, in the error's `dropped` list (`Dropped` in Go), each with the API's reason. In `vexo-node` and `vexo-python`, when a resend ends in a send failure instead, that error's `batch` holds every message of the batch that the SDK first sent, including the ones that Vexo already stored.
+- **Shutdown deadline.** Shutting down stops the timer and sends everything queued, for up to `shutdownTimeout`. At the deadline, the SDK aborts the request in flight and any retry wait, starts no new attempt, and reports the messages that it didn't send. In `vexo-node` 0.1.0, one more request can still start at the deadline, so `shutdown()` can take up to `timeout` longer than `shutdownTimeout`. In `vexo-node`, neither `timeout` nor the deadline stops a response body that stalls, so `flush()` and `shutdown()` can wait until the server or the runtime ends the response. In `vexo-python`, the deadline can't abort a request that's still connecting or that's reading the response body. If the client's thread is sending, `shutdown()` returns 0.5 seconds after the deadline while the request goes on, and if the process exits, the request's batch is lost without a report. If `shutdown()` sends on your thread, each network operation can take up to the time that was left when the request started, so a slow response can hold `shutdown()` past the deadline. Shutting down again is safe. After shutdown, the SDK drops each new message and reports it as an error.
+- **Errors.** `capture` and `identify` never throw. The SDK reports every failure to your error callback, except in Go, where `Capture` and `Identify` return queue-time errors instead of reporting them, and except a `200` whose body breaks off in `vexo-node` (see **Retries**). A send failure carries the messages of its batch and, when there is one, the HTTP status or the API's reason for each message. An error about a message that couldn't be queued carries only a description. In `vexo-node` 0.1.0, `capture` and `identify` throw instead of dropping a message that they can't read or convert: a `distinctId`, `event`, or `messageId` with no string form, such as an object with a `null` prototype (which Express 5's `req.query` is), throws a `TypeError`, and an error that a getter on the message, or a `toString()` of its `distinctId`, `event`, or `messageId`, throws passes through. In `vexo-python` 0.1.0, `capture` and `identify` raise instead of dropping a message that they can't convert: a `timestamp` that's a `NaN` or infinite `float`, pandas `NaT`, or a `datetime` that's out of range in UTC raises `ValueError` or `OverflowError`, and an argument that raises when the SDK truth-tests it or converts it with `str()`, such as a pandas `Series`, raises that error. So does a value in `properties` or `traits` whose `str()` raises an error other than `TypeError` or `ValueError`, a `datetime` there that's out of range in UTC (`OverflowError`), and nesting deep enough to raise `RecursionError`.
+
+Each SDK sends what's still queued when your process exits normally, except Go, which has no exit hook. A process that's killed, for example with `SIGKILL`, loses what's still queued, and so can a worker that a worker pool stops, or, in `vexo-python` 0.1.0, a forked `multiprocessing` child process; see [Worker pools](#worker-pools).
+
+| SDK | Send the queue now | Shut down | Runs at exit |
+| --- | --- | --- | --- |
+| Node.js | `await vexo.flush()` | `await vexo.shutdown()` | `beforeExit`, which doesn't run after `process.exit()`, when a signal stops the process, or when `worker.terminate()` stops a worker thread |
+| Python | `vexo.flush()` | `vexo.shutdown()` | `atexit`, which doesn't run when a signal that Python doesn't handle, such as `SIGTERM`, stops the process, or in a worker that some pools stop; see [Worker pools](#worker-pools) |
+| Go | `client.Flush(ctx)` | `client.Close(ctx)` | None: call `defer client.Close(ctx)` |
+
+In a serverless function or an edge runtime, send the queue in every request; see [Edge and serverless runtimes](#edge-and-serverless-runtimes).
+
+#### Worker pools
+
+Some worker pools stop a worker in a way that skips the exit hook, so the worker loses what it still has queued:
+
+- **Node.js:** a pool that stops an idle worker thread with `worker.terminate()`, such as Piscina.
+- **Python:** Celery's prefork pool, whose child processes end with `os._exit`, for example when `--max-tasks-per-child` replaces one, when the pool shrinks, or at a warm shutdown. `multiprocessing.Pool.terminate()` stops its workers with `SIGTERM`. Leaving a `with Pool() as pool:` block calls it, and so does `multiprocessing` for a pool that isn't joined when the parent process exits or when the pool is garbage-collected, so call `close()` and then `join()`. In `vexo-python` 0.1.0, a `multiprocessing` child process started with the `fork` or `forkserver` start method (`fork` is the default on Linux before Python 3.14, and `forkserver` from 3.14) loses what it queued on a client that it inherited, even when it ends normally, such as a `Pool` worker that `maxtasksperchild` replaces. With `forkserver`, that can include a client that your main module creates when it's imported. On Python 3.12 and earlier, it also loses what it queued on a client that it created itself.
+
+In a worker pool, call `flush()` at the end of each task. In Celery, you can instead shut the client down from the `worker_process_shutdown` signal, which runs in a child process just before it exits. Celery doesn't guarantee that the signal runs, so `flush()` at the end of each task is the safer choice.
+
+```python
+from celery.signals import worker_process_shutdown
+
+@worker_process_shutdown.connect
+def shutdown_vexo(**kwargs):
+    vexo.shutdown()
+```
+
+### Node.js
+
+The `vexo-node` package runs on Node.js 18 or later, Bun, Deno, Cloudflare Workers, Vercel Edge, and Supabase Edge Functions. It's an ES module built on Web APIs such as `fetch`, with a CommonJS build for `require()`.
 
 ```bash
 npm install vexo-node
 ```
 
 ```js
-const { Vexo } = require('vexo-node');
+import { Vexo } from 'vexo-node'; // or: const { Vexo } = require('vexo-node');
 
 const vexo = new Vexo(process.env.VEXO_API_KEY);
 
-vexo.identify({ distinctId: 'user@example.com', traits: { plan: 'pro' } });
+// Use the same ID that you pass to identifyDevice() in the app SDK.
+vexo.identify({ distinctId: 'user@example.com', traits: { plan: 'pro', company: 'Acme' } });
 vexo.capture({
     distinctId: 'user@example.com',
     event: 'purchase_completed',
@@ -178,24 +256,16 @@ process.on('SIGTERM', async () => {
 });
 ```
 
-`capture()` and `identify()` only queue the message, so they never slow down your request handlers. A script that ends on its own calls `shutdown()` when its event loop empties; a server that stops on a signal must call `await vexo.shutdown()` first. `shutdown()` gives up after `shutdownTimeout`, drops what is still queued, and reports it to `onError`.
+A script that ends on its own shuts the client down when its event loop empties. A server that stops on a signal must call `await vexo.shutdown()` first, as in the example.
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `host` | `https://api.vexo.co` | API base URL. |
-| `flushAt` | `100` | Send a batch when this many messages are queued (1 to 500). |
-| `flushInterval` | `10000` | Send whatever is queued every this many milliseconds. |
-| `maxRetries` | `3` | Retries for network errors, `429`, and `5xx` responses. |
-| `maxQueueSize` | `10000` | Messages kept in memory; new messages are dropped once it's full. |
-| `timeout` | `10000` | Request timeout in milliseconds. |
-| `shutdownTimeout` | `10000` | How long `shutdown()` keeps sending, in milliseconds. |
-| `onError` | `console.error` | Called with send failures and with the messages that Vexo dropped. |
+- `capture()` takes `distinctId`, `event`, and optionally `properties`, `timestamp`, and `messageId`. `timestamp` is a `Date`, epoch milliseconds, or an ISO 8601 string with an offset.
+- Durations are in milliseconds. On a platform that freezes the process between requests, send the queue in every request; see [Edge and serverless runtimes](#edge-and-serverless-runtimes).
+- `onError` receives an `Error`. A send failure has `batch` (the messages it held) and, when there is one, `status`. A report of messages that Vexo dropped has `dropped` (a list of `{ message, reason }`). A message that `JSON.stringify` can't serialize, such as one with a `BigInt` property, is dropped when you queue it. An error about a message that couldn't be queued has none of these fields.
+- On a long-lived Deno or Bun server, use the client as you would on Node.js: the default options work. Call `await vexo.shutdown()` before the server stops.
 
-A message that `JSON.stringify` can't serialize, such as one with a `BigInt` property, is dropped when you call `capture()` and reported to `onError`; the rest of the queue isn't affected.
+### Python
 
-## Python
-
-The `vexo-python` package works on Python 3.8 or later and uses only the standard library. It sends batches from a background thread when 100 messages are queued or every 10 seconds, retries network errors, `429`, and `5xx` responses (and the messages in `failed`) with exponential backoff, keeps each request under 5 MB, and sends its queue when the interpreter exits. It's safe to create before a fork (gunicorn `--preload`, Celery prefork): each child process starts its own sending thread.
+The `vexo-python` package works on Python 3.8 or later and uses only the standard library. It sends from a background thread.
 
 ```bash
 pip install vexo-python
@@ -207,26 +277,242 @@ from vexo import Vexo
 
 vexo = Vexo(os.environ["VEXO_API_KEY"])
 
-vexo.identify("user@example.com", {"plan": "pro"})
+# Use the same ID that you pass to identifyDevice() in the app SDK.
+vexo.identify("user@example.com", {"plan": "pro", "company": "Acme"})
 vexo.capture("user@example.com", "purchase_completed", {"amount": 49.9, "currency": "USD"})
 
 # Optional: send everything still queued now. It also runs when the interpreter exits.
 vexo.shutdown()
 ```
 
-`shutdown()` gives up after `shutdown_timeout`, drops what is still queued, and reports it to `on_error`. Timestamps are sent as epoch milliseconds; a naive `datetime` is read as UTC. Values that JSON can't encode, such as `Decimal`, `UUID`, or `datetime` properties, are sent as strings.
+- `capture(distinct_id, event, properties=None, timestamp=None, message_id=None)`. `timestamp` is a `datetime` (a naive one is read as UTC), epoch milliseconds as an `int` or a `float`, or an ISO 8601 string with an offset.
+- Options are keyword arguments, and durations are in seconds, such as `flush_interval=5.0`.
+- `on_error` receives an exception. A send failure has `batch` (the messages it held): it's a `VexoError`; for a network failure, an `OSError`, such as `urllib.error.URLError`; or for a response that ends before its whole body arrives, an `http.client.HTTPException`, such as `http.client.IncompleteRead`; or for a `host` that isn't a valid URL, or an API key that can't be sent as a header (for example, one that ends with a newline), a `ValueError`, an `http.client.InvalidURL`, or a `urllib.error.URLError`. A report of messages that Vexo dropped is a `VexoError` with `dropped` (a list of dicts with `message` and `reason`). Every `VexoError` has `status`: the HTTP status of a rejected batch, or `None`. An error about a message that couldn't be queued is a `VexoError` with no other fields. By default, `on_error` logs to the `vexo` logger. `on_error` can run on the client's sending thread, or on yours during `capture()`, `identify()`, `flush()`, and `shutdown()`: return quickly, and don't call `flush()` or `shutdown()` from it.
+- You can create the client before your server forks workers (gunicorn `--preload`, Celery prefork): each child process starts its own sending thread, and the parent sends only what it queued itself. A worker that a pool stops can lose what it still has queued; see [Worker pools](#worker-pools).
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `host` | `https://api.vexo.co` | API base URL. |
-| `flush_at` | `100` | Send a batch when this many messages are queued (1 to 500). |
-| `flush_interval` | `10.0` | Send whatever is queued every this many seconds. |
-| `max_retries` | `3` | Retries for network errors, `429`, and `5xx` responses. |
-| `max_queue_size` | `10000` | Messages kept in memory; new messages are dropped once it's full. |
-| `timeout` | `10.0` | Request timeout in seconds. |
-| `shutdown_timeout` | `10.0` | How long `shutdown()` keeps sending, in seconds. |
-| `on_error` | Log to the `vexo` logger | Called with send failures and with the messages that Vexo dropped. |
+On AWS Lambda, Google Cloud Functions, and Azure Functions, see [AWS Lambda](#aws-lambda).
 
-Both SDKs give every message a `messageId`, so a retried batch is stored once. After a batch uses up its retries, the next batches get a single attempt until a request succeeds, so an unreachable API doesn't hold up your process. Neither SDK raises an error from `capture()` or `identify()`: failures go to the error callback.
+### Go
+
+The `github.com/vexotech/vexo-go` module works on Go 1.21 or later and uses only the standard library. It sends from one goroutine and is safe for concurrent use.
+
+```bash
+go get github.com/vexotech/vexo-go
+```
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+	"os"
+
+	"github.com/vexotech/vexo-go"
+)
+
+func main() {
+	client, err := vexo.New(os.Getenv("VEXO_API_KEY"), vexo.Config{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Go has no exit hook: send everything still queued before main returns.
+	defer client.Close(context.Background())
+
+	// Use the same ID that you pass to identifyDevice() in the app SDK.
+	if err := client.Identify(vexo.Identify{
+		DistinctID: "user@example.com",
+		Traits:     map[string]any{"plan": "pro", "company": "Acme"},
+	}); err != nil {
+		log.Print(err)
+	}
+	if err := client.Capture(vexo.Capture{
+		DistinctID: "user@example.com",
+		Event:      "purchase_completed",
+		Properties: map[string]any{"amount": 49.9, "currency": "USD"},
+	}); err != nil {
+		log.Print(err)
+	}
+}
+```
+
+- `vexo.Capture` has `DistinctID`, `Event`, `Properties`, `Timestamp` (a `time.Time`), and `MessageID`.
+- `Capture` and `Identify` return an error, and drop the message, when they can't queue it, such as `vexo.ErrQueueFull`, `vexo.ErrClosed`, or an error for a message that `encoding/json` can't encode or that's over 5 MB. Failures after that go to `OnError` as a `*vexo.Error`, which you can get with `errors.As`. It has `Status` (the HTTP status of a rejected batch, or `0`), `Batch` (the messages that weren't sent), `Dropped` (the messages that Vexo dropped, each with its reason), and `Err` (the underlying error, such as a network error, or `nil`). `OnError` runs on the client's goroutine: return quickly, and don't call `Flush` or `Close` from it.
+- A zero field of `vexo.Config` selects its default. A negative `FlushInterval` turns off the timer, and a negative `MaxRetries` turns off retries.
+- A `time.Time` follows the shared date-time form when it's a value in `Properties` or `Traits`, or in a `map[string]any` or `[]any` inside them. Inside a struct or a typed map or slice, `encoding/json` sends it in RFC 3339 with its own offset. A type that implements `encoding.TextMarshaler` or `json.Marshaler`, such as most UUID and decimal types, is sent the way it encodes itself.
+- `Close` and `Flush` also give up when their context is done: `Close` reports what's still queued and returns the context error, and `Flush` returns while the client keeps sending in the background.
+
+A server that stops on a signal closes the client after it stops serving. Don't pass the signal's context to `Close`: it's already done, so `Close` would give up at once.
+
+```go
+// Excerpt: also import "os/signal", "syscall", and "time"; server is your *http.Server.
+ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+defer stop()
+// Start the server, then wait for the signal.
+<-ctx.Done()
+shutdownCtx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+defer cancel()
+server.Shutdown(shutdownCtx)
+client.Close(shutdownCtx)
+```
+
+#### AWS Lambda (Go)
+
+Create the client once in `main`, so that warm invocations reuse it, and flush at the end of each invocation with a short deadline:
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+	"os"
+	"time"
+
+	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/vexotech/vexo-go"
+)
+
+type Order struct{ UserID string }
+
+var client *vexo.Client
+
+func main() {
+	var err error
+	client, err = vexo.New(os.Getenv("VEXO_API_KEY"), vexo.Config{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	lambda.Start(handler)
+}
+
+func handler(ctx context.Context, order Order) error {
+	if err := client.Capture(vexo.Capture{DistinctID: order.UserID, Event: "order_paid"}); err != nil {
+		log.Print(err)
+	}
+	flushCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	client.Flush(flushCtx)
+	return nil
+}
+```
+
+If the deadline comes first, the rest stays with the client. A later invocation on the same instance sends it, but if Lambda ends the instance first, those messages are lost.
+
+## Edge and serverless runtimes
+
+A serverless function or an edge isolate has no long-lived process. The platform can freeze or stop it as soon as it returns a response, so the SDK's interval timer and exit hook might never run. Send the queue in every request, in one of two ways:
+
+- **The platform has `waitUntil()`** (Cloudflare Workers, Supabase Edge Functions, and Vercel Functions): create the Node.js client with `flushInterval: 0`, which turns off the interval timer, and hand `vexo.flush()` to `waitUntil()` (on Cloudflare Workers, `vexo.shutdown()`; see [Cloudflare Workers](#cloudflare-workers)). The platform keeps the function alive until the events are sent, without delaying the response.
+- **The platform has no `waitUntil()`** (AWS Lambda, Google Cloud Functions, Azure Functions, and Cloud Run with request-based billing): flush before you return. The flush runs on the request's time, so keep `maxRetries` and `timeout` small enough to fit your function's timeout. A `Retry-After` header can add up to 60 seconds to each retry. The interval timer doesn't run while the platform freezes the function, so you can turn it off with a `flushInterval` of `0` (a negative `FlushInterval` in Go), as the [AWS Lambda](#aws-lambda) Node.js example does.
+
+Create the client once, outside the handler, so that warm invocations reuse it, except on Cloudflare Workers. Don't shut the client down in a handler that the next invocation reuses: the client stops accepting messages after shutdown.
+
+### Cloudflare Workers
+
+A Worker can't reuse a request's I/O in another request, so create the client inside `fetch()`. Hand `shutdown()` to `waitUntil()`: it sends the queue like `flush()` and also releases the client. You don't need the `nodejs_compat` compatibility flag.
+
+```js
+import { Vexo } from 'vexo-node';
+
+export default {
+    async fetch(request, env, ctx) {
+        const vexo = new Vexo(env.VEXO_API_KEY, { flushInterval: 0 });
+        vexo.capture({ distinctId: 'user@example.com', event: 'report_exported' });
+        ctx.waitUntil(vexo.shutdown());
+        return new Response('ok');
+    },
+};
+```
+
+### Supabase Edge Functions
+
+Supabase Edge Functions run on Deno. Import the package with the `npm:` specifier, and hand the flush to `EdgeRuntime.waitUntil()`:
+
+```ts
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { Vexo } from 'npm:vexo-node';
+
+const vexo = new Vexo(Deno.env.get('VEXO_API_KEY')!, { flushInterval: 0 });
+
+Deno.serve(async (req) => {
+    const { userId } = await req.json();
+    vexo.capture({ distinctId: userId, event: 'report_exported' });
+    EdgeRuntime.waitUntil(vexo.flush());
+    return new Response('ok');
+});
+```
+
+### Vercel Functions
+
+On the Edge or the Node.js runtime, use `waitUntil()` from the [`@vercel/functions`](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package) package, which you install in your app:
+
+```js
+import { waitUntil } from '@vercel/functions';
+import { Vexo } from 'vexo-node';
+
+const vexo = new Vexo(process.env.VEXO_API_KEY, { flushInterval: 0 });
+
+export async function POST(request) {
+    const { userId } = await request.json();
+    vexo.capture({ distinctId: userId, event: 'report_exported' });
+    waitUntil(vexo.flush());
+    return new Response('ok');
+}
+```
+
+### AWS Lambda
+
+Lambda freezes your process between invocations and can end it without running exit hooks. Await the flush before you return, and keep `maxRetries` and `timeout` small.
+
+Node.js:
+
+```js
+const { Vexo } = require('vexo-node');
+
+const vexo = new Vexo(process.env.VEXO_API_KEY, { flushInterval: 0, maxRetries: 1, timeout: 3000 });
+
+exports.handler = async (event) => {
+    vexo.capture({ distinctId: event.userId, event: 'order_placed' });
+    await vexo.flush();
+    return { statusCode: 200 };
+};
+```
+
+Python, where `flush()` blocks while it sends and retries:
+
+```python
+import os
+from vexo import Vexo
+
+vexo = Vexo(os.environ["VEXO_API_KEY"], max_retries=1, timeout=3.0)
+
+def handler(event, context):
+    vexo.capture(event["userId"], "order_placed", {"total": event["total"]})
+    vexo.flush()  # Send now: Lambda freezes the process after the handler returns.
+    return {"statusCode": 200}
+```
+
+With these values, a flush usually takes up to about 7 seconds for each batch of up to `flushAt` messages: a request of up to 3 seconds, a wait of up to 1 second, and a retry of up to 3 seconds. A `429` or `5xx` response with a `Retry-After` header can stretch the wait to 60 seconds, so a batch can take up to 66 seconds. To avoid long waits, set `maxRetries: 0` (`max_retries=0` in Python): a flush then makes one attempt for each batch, which usually takes up to `timeout` (3 seconds here; see [Options](#options) for what `timeout` bounds in each SDK). Either way, set the function timeout above the flush time plus your handler's own run time.
+
+The same pattern works on Google Cloud Functions and Azure Functions. For Go, see [AWS Lambda (Go)](#aws-lambda-go).
+
+### Google Cloud Run
+
+With request-based billing, Cloud Run gives your container CPU only while it handles a request, so flush before you send the response, as on Lambda. With instance-based billing, the interval timer runs between requests, so the default options work.
+
+Either way, Cloud Run sends `SIGTERM` and waits 10 seconds before it stops an instance. Shut the client down when your server gets `SIGTERM`, with a shutdown timeout shorter than 10 seconds:
+
+- **Node.js:** shut down as in the [Node.js](#nodejs) example, with, for example, `shutdownTimeout: 5000`. With `vexo-node` 0.1.0, also set `timeout` under 5 seconds. In `vexo-node`, a response body that stalls can still hold `shutdown()` past both; see the shutdown deadline in [How the SDKs send messages](#how-the-sdks-send-messages).
+- **Python:** create the client with `shutdown_timeout=5.0`, and let the process exit normally on `SIGTERM`, so that the `atexit` hook shuts the client down. If nothing in your server handles `SIGTERM`, add this to your main module, so that it runs in the main thread at startup:
+
+  ```python
+  import signal
+  import sys
+
+  signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+  ```
+
+- **Go:** the signal-handling example in [Go](#go) already fits: its 8-second context covers both the server's shutdown and the client's.
 
 export default ({ children }) => <DocLayout current="server-side-capture" previous={{href: '/web-guide/web-features/custom-events', label: 'Custom Events'}} next={{href: '/integrations/revenue-analytics', label: 'Revenue analytics'}}>{children}</DocLayout>
