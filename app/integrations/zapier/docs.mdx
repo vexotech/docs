@@ -2,7 +2,7 @@ import { DocLayout } from '../../../components';
 
 # Zapier
 
-Start a Zap when a custom event happens in your app or when an alert fires. Vexo's [webhooks](/settings/app-settings/webhooks) send each one to a **Catch Hook** trigger from Webhooks by Zapier, and the Zap can then post to a channel, add a row to a sheet, update a CRM, or anything else Zapier connects to.
+Start a Zap when a custom event happens in your app or when an alert fires. Vexo's [webhooks](/settings/app-settings/webhooks) send each one to a **Catch Hook** trigger from Webhooks by Zapier, and the Zap can then post to a channel, add a row to a sheet, update a CRM, or anything else Zapier connects to. Each app has one webhook, which sends either custom events or alerts to one URL, so one app can start a Zap from custom events or from alerts, not both.
 
 Webhooks by Zapier needs a paid Zapier plan. See [Zapier's guide to triggering Zaps from webhooks](https://help.zapier.com/hc/en-us/articles/8496288690317-Trigger-Zaps-from-webhooks).
 
@@ -20,9 +20,9 @@ Webhooks by Zapier needs a paid Zapier plan. See [Zapier's guide to triggering Z
      -d '{ "distinctId": "user@example.com", "event": "zapier_test", "properties": { "plan": "pro" } }'
    ```
 
-5. After a few minutes, in Zapier, click **Test trigger**, pick the request, add the Zap's actions, and then publish the Zap. The Zap runs for new events only after you publish it.
+5. Wait a minute, and then send another custom event the same way. Vexo sends a batch of events when a new event arrives after the batch is a minute old, so at a quiet moment your first event waits for the next one. In Zapier, click **Test trigger**, pick the request, add the Zap's actions, and then publish the Zap. The Zap runs for new events only after you publish it.
 
-Vexo sends custom events in batches, as a JSON array. A Catch Hook starts the Zap once for each event in the array, so each Zap run gets one event:
+Vexo sends custom events in batches, as a JSON array, so with steady traffic a Zap starts within about a minute of the event. A Catch Hook starts the Zap once for each event in the array, so each Zap run gets one event:
 
 | Field | Value |
 | --- | --- |
@@ -51,8 +51,6 @@ Zapier maps only the fields of a request that it caught. To set up the Zap befor
 2. In Zapier, click **Test trigger** and pick the request.
 3. Add the Zap's actions, and then publish the Zap.
 
-The app has one **Webhook** section, and it delivers either custom events or alerts, not both. Pointing it at Zapier replaces any webhook URL that the app already uses, so one app can start a Zap from custom events or from alerts, not both.
-
 ## Security
 
 A Catch Hook can't check Vexo's `X-Vexo-API-Token` header or signature, so treat the Zapier webhook URL as a secret: anyone who has it can start the Zap. If it leaks, create a Zap with a new **Catch Hook** trigger, paste its URL in Vexo, and then turn off or delete the old Zap so that its URL stops working.
@@ -61,7 +59,7 @@ A Catch Hook can't check Vexo's `X-Vexo-API-Token` header or signature, so treat
 
 | Problem | Fix |
 | --- | --- |
-| **Test trigger** finds no request | For custom events, send a custom event after you save the webhook in Vexo, and wait a few minutes: Vexo sends events in batches. If no request arrives, send another custom event. For alerts, send the [example alert](#start-a-zap-from-alerts) to the Zapier URL yourself. |
+| **Test trigger** finds no request | For custom events, Vexo sends a batch only when a new event arrives after the batch is a minute old. After you save the webhook in Vexo, send a custom event, wait a minute, and then send another one. If no request arrives, repeat this a few times. For alerts, send the [example alert](#start-a-zap-from-alerts) to the Zapier URL yourself. |
 | The Zap doesn't run for new events or alerts | Check that the Zap is published, and that **Delivers** in Vexo's **Webhook** section is set to the type that the Zap expects. For alerts, also check that the app has an [alert](/settings/app-settings/alerts) set up and that it has fired. |
 | One Zap run gets several events at once | Check that the trigger event is **Catch Hook**, not **Catch Raw Hook**, and that **Pick off a Child Key** is empty. |
 | A property is missing from the Zap | Zapier lists only the fields of the requests that it caught. Send an event that has the property, and test the trigger again. |
