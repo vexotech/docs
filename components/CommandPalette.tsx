@@ -48,6 +48,8 @@ const synonyms: Record<string, string[]> = {
   experiment: ['/react-native-guide/mobile-features/experiments'],
   'a/b test': ['/react-native-guide/mobile-features/experiments'],
   'ab test': ['/react-native-guide/mobile-features/experiments'],
+  'a/b testing': ['/react-native-guide/mobile-features/experiments'],
+  'split test': ['/react-native-guide/mobile-features/experiments'],
 };
 
 const MAX_RESULTS = 8;
