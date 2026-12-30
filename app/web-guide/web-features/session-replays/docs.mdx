@@ -10,6 +10,29 @@ Vexo prioritizes privacy and performance. Web replays are automatically capped i
 
 This feature is ideal for observing specific user behavior, debugging issues, and validating design or content decisions based on real user interaction.
 
+## Privacy and sampling
+
+Set these options in `window.vexoConfig`, before the Vexo script loads:
+
+```html
+<script>
+  window.vexoConfig = {
+    masking: { maskAllTextInputs: true, maskAllText: false, maskAllImages: true },
+    sessionReplaySampleRate: 0.5,
+  };
+</script>
+<script src="https://www.vexo.co/analytics.js" defer></script>
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `masking.maskAllTextInputs` | `true` | Replays show the value of every input, textarea, and select as `*`. With `false`, values are recorded, except in email and password inputs, which are always masked. |
+| `masking.maskAllText` | `false` | Replays show the text of every element as `*`. |
+| `masking.maskAllImages` | `false` | Replays show images, frames (`iframe`), objects, and embeds as blank space of the same size, without their URLs. Images set in CSS aren't blocked; add the `rr-block` class to an element to hide it in replays. |
+| `sessionReplaySampleRate` | `1` | Records replays for this share of sessions, from 0 to 1: `0.1` records about 1 session in 10. Every tab and page load of a session makes the same choice, and events are still sent for every session. |
+
+A replay keeps its frames in the browser until it can upload them. If 2,000 frames are waiting (for example, when an ad blocker blocks Vexo), the script stops that page's replay.
+
 <DocImage src="/docs/web-replays.png" width="1018" height="392" size="large" />
 
 <DocImage src="/docs/web-replay-detail.png" width="1018" height="392" size="large" />
