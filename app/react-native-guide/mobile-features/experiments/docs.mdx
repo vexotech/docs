@@ -104,7 +104,7 @@ While an experiment runs, and the app owner's account has billing, you can't cha
 
 You can still change the flag's rollout and targeting, or turn the flag off. New devices that the changed rollout or targeting leaves out don't join. Devices already counted stay in their variant's results, and their events keep counting even after they stop getting the variant, which makes the difference between variants smaller. To test a different audience, stop the experiment and create a new one.
 
-You can also change a started experiment's name and goal, whether it's running or stopped. Results always use the current goal, so changing the goal recalculates the results back to the start of the experiment. See [Plan when to decide](#plan-when-to-decide).
+You can also change a started experiment's name and goal, whether it's running or stopped. Results always use the current goal, so changing the goal recalculates the results back to the start of the experiment. See [Plan when to decide](#plan-when-to-decide). If a teammate saves a change to the experiment while you edit it, your save fails: close the dialog, open it again, and redo your change.
 
 To end an experiment, click **Stop**. To confirm, click **Stop experiment**. The results end at that moment. Stopping doesn't change the flag: each device keeps its variant until you change the flag's key, variants, or weights or start another experiment on it. After you stop it and wait at least one minute, you can change the flag's key, variants, and weights again. A stopped experiment can't restart. To test again, create a new experiment.
 
@@ -114,7 +114,7 @@ To roll out the winning variant:
 2. Set that variant's weight to 100 and the others' to 0.
 3. To give it to every device that matches the flag's targeting, raise the rollout to 100%.
 
-To delete an experiment, click **Delete** next to it. To confirm, click **Delete experiment**. You can delete a running experiment too. Deleting an experiment deletes its results and, like stopping, doesn't change its flag. Deleting a flag deletes all of its experiments.
+To delete an experiment, click **Delete** next to it. To confirm, click **Delete experiment**. You can delete a running experiment too. Deleting an experiment deletes its results and its record of which variant each device got, and, like stopping, doesn't change its flag. Deleting a flag deletes all of its experiments.
 
 If the app owner's account no longer has billing, you can't open, change, stop, or delete experiments on the **Experiments** page until billing is back. Running experiments keep running in the meantime, and changes to their flags still affect them:
 
@@ -152,7 +152,9 @@ On the **Experiments** page, click **Results** next to a running or stopped expe
 - **95% credible interval**: the range that, given the data so far and Vexo's model, holds the variant's true value with about 95% probability. See [How Vexo calculates the results](#how-vexo-calculates-the-results).
 - **Chance to beat control**: the probability, given the data so far and Vexo's model, that the variant's true value is higher than the control's.
 
-Results use only the data that your app still keeps under [data retention](/settings/data-retention). After an experiment stops, its oldest data drops out, so its results change and then disappear. Record the results when you decide.
+Results cover at most the first 90 days of an experiment, from its start. For a longer run, the results end 90 days after the start and say so. Plan a run of 90 days or less.
+
+Results use only the data that your app still keeps under [data retention](/settings/data-retention). After an experiment stops, its oldest data drops out, so its results change and then disappear. Record the results when you decide. If an experiment started longer ago than your app's data retention period, the results say so.
 
 Keep an experiment shorter than your app's data retention period. If it runs longer, devices that stopped using your app drop out of the results, while devices still using it stay, because Vexo records a device's variant again about once a day while it keeps requesting flags. If a variant changes how long devices keep using your app, that biases the comparison.
 
@@ -161,10 +163,11 @@ For both goals, Vexo treats a higher value as better. For some goals, lower is b
 Vexo shows a variant's interval when it has at least 50 devices. It shows the variant's chance to beat the control when all of these are true:
 
 - The variant and the control each have at least 50 devices. With fewer, the results swing widely, and the event-count approximation is less reliable.
-- At least one of them has a conversion or event.
-- For a conversion goal, at least one device in them didn't convert.
+- At their combined rate, the variant and the control would each expect at least 5 conversions or events. For a conversion goal, each would also expect at least 5 devices that didn't convert.
 
-With no conversion or event in either, or every device converted in both, the chance would reflect Vexo's starting assumptions and the device counts, not a difference in behavior.
+For example, with 100 devices in the variant and 900 in the control, a conversion goal needs at least 50 conversions between them, so that the variant's 100 devices expect 5 at their combined rate of 5%. With fewer, the chance swings on a single device, and with none, it would reflect Vexo's starting assumptions and the device counts, not a difference in behavior. Vexo uses the expected number, not each side's own count, so that whether a chance shows doesn't depend on which side happens to be ahead.
+
+Vexo doesn't check whether each variant got its expected share of devices (a sample ratio check). If the split in the **Devices** column is far from the flag's weights, find out why before you trust the results.
 
 Each variant is compared with the control on its own. With several variants, it's more likely that at least one of them looks better than the control by luck alone, so require a higher chance to beat the control before you pick a winner. See [Plan when to decide](#plan-when-to-decide).
 
@@ -174,10 +177,10 @@ Vexo uses Bayesian statistics. For each variant, it models what the variant's tr
 
 - For a conversion goal, the true conversion rate follows a Beta distribution, Beta(½ + conversions, ½ + devices that didn't convert), which starts from the Jeffreys prior, Beta(½, ½). Like the uniform prior, Beta(1, 1), it pulls a variant with few devices toward 50%, but less strongly.
 
-  Still, when conversions are rare, a variant with far fewer devices than the control might show a chance to beat it above 50% with no conversions of its own. If the variant's weight is 1% and the control's is 99%, and the control has one conversion, a variant with no conversions shows a chance of about 87%, below the thresholds in [Plan when to decide](#plan-when-to-decide). In the same setting, a single conversion can push a small variant's chance above every threshold in the table in that section. Read a variant's chance only at the end of the period you planned.
+  With rare conversions and an uneven split, that pull would give a variant with far fewer devices than the control a chance far from 50% with no conversions of its own, and a single conversion could push it above every threshold in [Plan when to decide](#plan-when-to-decide). That's why Vexo waits until each side expects at least 5 conversions. Read a variant's chance only at the end of the period you planned.
 - For an event-count goal, the true number of events per device follows a normal distribution centered on the observed average, with a standard deviation of *s* / √*n*. That's the standard deviation of the counts across devices, divided by the square root of the number of devices. This is an approximation that holds better as the number of devices grows, which is one reason Vexo waits for 50. Vexo uses each variant's own *s*, but never less than the combined *s* of all the variants that have at least 50 devices.
 
-  The combined *s* is the square root of the average of those variants' variances, each around its own average and weighted by its number of devices minus one. When events are rare, a variant can have little or no spread of its own, and its own *s* alone would make its average look more certain than it is.
+  The combined *s* is the square root of the average of those variants' variances, each around its own average and weighted by its number of devices minus one. When events are rare, a variant can have little or no spread of its own, and its own *s* alone would make its average look more certain than it is. The cost: a variant with a few very heavy devices raises the combined *s*, which widens every variant's interval and pulls every chance toward 50%, and adding a variant can change the control's interval.
 
   If no variant with at least 50 devices has counts that vary, such as when no device triggers the event, Vexo models each variant's events per device as a rate instead: a Gamma distribution with shape ½ + events and rate equal to the number of devices.
 
@@ -192,5 +195,6 @@ Experiments cost nothing extra. Vexo bills your app's flag requests as usual. Se
 - 100 experiments per app, including drafts and stopped experiments.
 - 1 running experiment per flag.
 - 8 steps in a conversion goal.
+- Results cover at most the first 90 days of an experiment.
 
 export default ({ children }) => <DocLayout current="experiments" previous={{href: '/react-native-guide/mobile-features/feature-flags', label: 'Feature Flags'}} next={{href: '/react-native-guide/mobile-publishing', label: 'Mobile Publishing'}}>{children}</DocLayout>
